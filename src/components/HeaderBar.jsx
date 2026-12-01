@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import Logo from './Logo'
 import LanguageSwitcher from './LanguageSwitcher'
 import { useAuth } from '../auth/AuthContext'
@@ -14,9 +14,14 @@ export default function HeaderBar({
   bookingLabel = 'Bilet al',
   logoTo = '/',
 }) {
+  const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { isAuthenticated, isStaff, user, openAuth, logout } = useAuth()
+
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -38,11 +43,11 @@ export default function HeaderBar({
 
   function mobileLinkClass({ isActive }, item) {
     if (item.tone === 'accent') {
-      return `whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold ${
+      return `block min-w-0 break-words rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
         isActive ? 'bg-amber-400/10 text-amber-200' : 'text-amber-200/70'
       }`
     }
-    return `whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold ${
+    return `block min-w-0 break-words rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
       isActive ? 'bg-white/10 text-ice-200' : 'text-frost/80'
     }`
   }
@@ -50,12 +55,12 @@ export default function HeaderBar({
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-150 ${
-        scrolled
+        scrolled || open
           ? 'glass-strong py-2.5'
-          : 'border-b border-white/5 bg-transparent py-4'
+          : 'border-b border-white/5 bg-night-950/85 py-2.5 backdrop-blur-md lg:bg-transparent lg:py-4 lg:backdrop-blur-none'
       }`}
     >
-      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <Logo to={logoTo} />
 
         <nav className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="Əsas naviqasiya">
@@ -109,8 +114,9 @@ export default function HeaderBar({
         <button
           type="button"
           aria-label="Menyunu aç/bağla"
+          aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="glass grid h-11 w-11 place-items-center rounded-xl lg:hidden"
+          className="glass grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 lg:hidden"
         >
           <svg
             viewBox="0 0 24 24"
@@ -137,8 +143,8 @@ export default function HeaderBar({
       </div>
 
       {open && (
-        <div className="glass-strong mx-3 mt-2.5 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-xl p-3 sm:mx-4 sm:mt-3 sm:p-4 lg:hidden">
-          <nav className="flex flex-col gap-1" aria-label="Mobil naviqasiya">
+        <div className="glass-strong mx-3 mt-2.5 max-h-[calc(100dvh-5rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl p-3 sm:mx-4 sm:mt-3 sm:p-4 lg:hidden">
+          <nav className="flex min-w-0 flex-col gap-1" aria-label="Mobil naviqasiya">
             {items.map((item) => (
               <NavLink
                 key={`${item.to}-${item.label}`}
@@ -152,17 +158,17 @@ export default function HeaderBar({
             ))}
 
             {!isStaff && (
-              <div className="my-2 px-2">
+              <div className="my-1.5">
                 <LanguageSwitcher full />
               </div>
             )}
 
             {isAuthenticated ? (
-              <div className="flex flex-col gap-1 border-t border-white/10 pt-2">
+              <div className="mt-1 flex min-w-0 flex-col gap-1 border-t border-white/10 pt-2">
                 <Link
                   to="/hesabim"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-ice-200 transition-colors hover:bg-white/5"
+                  className="truncate rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-ice-200 transition-colors hover:bg-white/5"
                 >
                   {user?.username || 'Hesabım'} (Hesabım)
                 </Link>
@@ -172,7 +178,7 @@ export default function HeaderBar({
                     setOpen(false)
                     logout()
                   }}
-                  className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-frost/60 transition-colors hover:text-white"
+                  className="rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-frost/60 transition-colors hover:text-white"
                 >
                   Çıxış
                 </button>
@@ -184,7 +190,7 @@ export default function HeaderBar({
                   setOpen(false)
                   openAuth('login')
                 }}
-                className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-frost/80"
+                className="rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-frost/80"
               >
                 Daxil ol
               </button>
@@ -194,7 +200,7 @@ export default function HeaderBar({
               <Link
                 to="/bilet"
                 onClick={() => setOpen(false)}
-                className="btn-primary mt-2 whitespace-nowrap text-sm"
+                className="btn-primary mt-2 w-full text-center text-sm"
               >
                 {bookingLabel}
               </Link>

@@ -6,7 +6,7 @@ import { staffHomePath } from '../utils/staffRoutes'
 import { isValidEmail, validatePhone } from '../utils/validation'
 
 const inputCls =
-  'mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60'
+  'mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-base text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60 sm:text-sm'
 
 const labelCls =
   'text-[10px] font-bold uppercase tracking-wider text-frost/45'
@@ -590,7 +590,7 @@ export default function AuthModal() {
                     <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-100">
                       <p className="font-semibold">{forgotSuccess}</p>
                       {forgotInfo?.demoResetCode && (
-                        <div className="mt-2 flex items-center justify-between rounded-lg border border-emerald-300/30 bg-night-950/60 px-3 py-2">
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300/30 bg-night-950/60 px-3 py-2">
                           <span>
                             Gələn mesaj kodu:{' '}
                             <strong className="font-mono text-sm tracking-widest text-white">

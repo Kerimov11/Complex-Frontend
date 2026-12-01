@@ -574,7 +574,7 @@ export default function AccountPage() {
       : null
 
   return (
-    <div className="pt-28 pb-24">
+    <div className="pb-24 pt-24 sm:pt-28">
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionTitle
@@ -618,19 +618,19 @@ export default function AccountPage() {
         ) : (
           <>
             {/* Yuxarı Xülasə Kartı */}
-            <div className="glass-strong mt-8 rounded-2xl border border-white/10 p-6 sm:p-7">
-              <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                <div className="flex items-center gap-4 sm:gap-5">
-                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-ice-300/30 bg-gradient-to-br from-ice-400/25 to-ice-600/20 font-display text-2xl font-bold text-ice-100 shadow-inner">
+            <div className="glass-strong mt-6 rounded-2xl border border-white/10 p-4 sm:mt-8 sm:p-7">
+              <div className="flex flex-col justify-between gap-5 sm:gap-6 lg:flex-row lg:items-center">
+                <div className="flex min-w-0 items-start gap-3.5 sm:items-center sm:gap-5">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-ice-300/30 bg-gradient-to-br from-ice-400/25 to-ice-600/20 font-display text-xl font-bold text-ice-100 shadow-inner sm:h-16 sm:w-16 sm:text-2xl">
                     {getInitials(
                       profile?.firstName,
                       profile?.lastName,
                       displayUsername
                     )}
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate font-display text-xl font-bold text-white sm:text-2xl">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <h2 className="truncate font-display text-lg font-bold text-white sm:text-2xl">
                         {displayFullName}
                       </h2>
                       <span className="rounded-full border border-ice-300/30 bg-ice-400/10 px-2.5 py-0.5 text-[11px] font-bold text-ice-200">
@@ -657,9 +657,9 @@ export default function AccountPage() {
                       )}
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-frost/70">
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="text-frost/40">İstifadəçi adı:</span>
-                        <code className="font-mono font-semibold text-white">
+                        <code className="truncate font-mono font-semibold text-white">
                           @{displayUsername}
                         </code>
                         <button
@@ -670,37 +670,37 @@ export default function AccountPage() {
                           {copiedUsername ? 'Kopyalandı' : 'Kopyala'}
                         </button>
                       </span>
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="text-frost/40">E-poçt:</span>
-                        <span className="font-medium text-white">{displayEmail}</span>
+                        <span className="break-all font-medium text-white">{displayEmail}</span>
                       </span>
                     </div>
                   </div>
                 </div>
 
                 {!isStaff && (
-                  <div className="grid grid-cols-3 gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center sm:gap-4 sm:p-4">
-                    <div>
+                  <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center sm:gap-4 sm:p-4">
+                    <div className="min-w-0">
                       <div className="font-display text-xl font-bold text-emerald-300 sm:text-2xl">
                         {activeTicketCount}
                       </div>
-                      <div className="text-[11px] font-semibold text-frost/60">
+                      <div className="break-words text-[10px] font-semibold text-frost/60 sm:text-[11px]">
                         Aktiv bilet
                       </div>
                     </div>
-                    <div className="border-x border-white/10 px-2 sm:px-4">
+                    <div className="min-w-0 border-x border-white/10 px-1.5 sm:px-4">
                       <div className="font-display text-xl font-bold text-ice-200 sm:text-2xl">
                         {usedTicketCount}
                       </div>
-                      <div className="text-[11px] font-semibold text-frost/60">
+                      <div className="break-words text-[10px] font-semibold text-frost/60 sm:text-[11px]">
                         İstifadə olunan
                       </div>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-display text-xl font-bold text-white sm:text-2xl">
                         {totalTicketCount}
                       </div>
-                      <div className="text-[11px] font-semibold text-frost/60">
+                      <div className="break-words text-[10px] font-semibold text-frost/60 sm:text-[11px]">
                         Cəmi bilet
                       </div>
                     </div>
@@ -714,7 +714,7 @@ export default function AccountPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('profile')}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all sm:px-4 ${
                   activeTab === 'profile'
                     ? 'bg-ice-400 text-night-950 shadow-md shadow-ice-400/20'
                     : 'text-frost/70 hover:bg-white/5 hover:text-white'
@@ -726,7 +726,7 @@ export default function AccountPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('notifications')}
-                className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+                className={`relative flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all sm:px-4 ${
                   activeTab === 'notifications'
                     ? 'bg-ice-400 text-night-950 shadow-md shadow-ice-400/20'
                     : 'text-frost/70 hover:bg-white/5 hover:text-white'
@@ -734,7 +734,7 @@ export default function AccountPage() {
               >
                 🔔 Bildirişlər
                 {notificationsEnabled && unreadCount > 0 && (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white shadow-sm">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-black text-white shadow-sm">
                     {unreadCount}
                   </span>
                 )}
@@ -1210,11 +1210,11 @@ export default function AccountPage() {
             {activeTab === 'profile' && (
               <div className="mt-6 grid gap-6 lg:grid-cols-12">
                 {/* Sol Sütun: Şəxsi Məlumatlar və Şifrə (7 sütun) */}
-                <div className="space-y-6 lg:col-span-7">
+                <div className="min-w-0 space-y-6 lg:col-span-7">
                   {/* 1. Şəxsi Məlumatlar Forması */}
                   <form
                     onSubmit={handleProfileSubmit}
-                    className="glass rounded-2xl border border-white/10 p-6 sm:p-7"
+                    className="glass rounded-2xl border border-white/10 p-4 sm:p-7"
                   >
                     <div className="border-b border-white/10 pb-4">
                       <div className="text-[11px] font-bold uppercase tracking-wider text-ice-300">
@@ -1326,9 +1326,9 @@ export default function AccountPage() {
                   {/* 2. Şifrə Dəyişdirmə Forması */}
                   <form
                     onSubmit={handlePasswordSubmit}
-                    className="glass rounded-2xl border border-white/10 p-6 sm:p-7"
+                    className="glass rounded-2xl border border-white/10 p-4 sm:p-7"
                   >
-                    <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                       <div>
                         <div className="text-[11px] font-bold uppercase tracking-wider text-ice-300">
                           Təhlükəsizlik
@@ -1416,9 +1416,9 @@ export default function AccountPage() {
                 </div>
 
                 {/* Sağ Sütun: Görünüş, Təsdiqlər və Sürətli Keçidlər (5 sütun) */}
-                <div className="space-y-6 lg:col-span-5">
+                <div className="min-w-0 space-y-6 lg:col-span-5">
                   {/* 1. Görünüş və Qar Animasiyası Kartı */}
-                  <div className="glass rounded-2xl border border-white/10 p-6">
+                  <div className="glass rounded-2xl border border-white/10 p-4 sm:p-6">
                     <div className="border-b border-white/10 pb-4">
                       <div className="text-[11px] font-bold uppercase tracking-wider text-ice-300">
                         Görünüş və Effektlər
@@ -1516,7 +1516,7 @@ export default function AccountPage() {
 
                   {/* 2. Təsdiq və Təhlükəsizlik Statusu Kartı (yalnız müştəri hesabı üçün) */}
                   {!isStaff && (
-                    <div className="glass rounded-2xl border border-white/10 p-6">
+                    <div className="glass rounded-2xl border border-white/10 p-4 sm:p-6">
                       <div className="border-b border-white/10 pb-4">
                         <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                           Doğrulama və Qaydalar
@@ -1528,8 +1528,8 @@ export default function AccountPage() {
 
                       <div className="mt-4 space-y-3">
                         {/* Yaş təsdiqi */}
-                        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                          <div>
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 sm:px-4">
+                          <div className="min-w-0">
                             <div className="text-xs font-semibold text-white">
                               Doğum tarixi və yaş təsdiqi
                             </div>
@@ -1540,7 +1540,7 @@ export default function AccountPage() {
                             </div>
                           </div>
                           <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                            className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                               profile?.ageVerified
                                 ? 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200'
                                 : 'border-amber-300/30 bg-amber-400/10 text-amber-200'
@@ -1551,23 +1551,23 @@ export default function AccountPage() {
                         </div>
 
                         {/* Şəxsiyyət vəsiqəsi */}
-                        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                          <div className="flex items-center justify-between">
-                            <div>
+                        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 sm:px-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
                               <div className="text-xs font-semibold text-white">
                                 Şəxsiyyət vəsiqəsi
                               </div>
-                              <div className="mt-0.5 text-[11px] text-frost/60">
+                              <div className="mt-0.5 break-words text-[11px] text-frost/60">
                                 {profile?.identityConfirmed
                                   ? `Təsdiqlənib (••••${profile.identityDocumentLast4 || ''}${user?.finCode ? ` · FİN: ${user.finCode}` : ''})`
                                   : 'Onlayn bilet alışı üçün vəsiqə təsdiqi'}
                               </div>
                             </div>
                             <span
-                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                              className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                                 profile?.identityConfirmed
                                   ? 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200'
-                                : 'border-white/15 bg-white/5 text-frost/60'
+                                  : 'border-white/15 bg-white/5 text-frost/60'
                               }`}
                             >
                               {profile?.identityConfirmed ? 'Təsdiqlənib' : 'Təsdiqlənməyib'}
@@ -1597,7 +1597,7 @@ export default function AccountPage() {
                               <button
                                 type="submit"
                                 disabled={docBusy}
-                                className="btn-primary w-full !py-2 text-xs font-bold"
+                                className="btn-primary w-full py-2 text-xs font-bold"
                               >
                                 {docBusy ? 'Göndərilir…' : 'Təsdiqə göndər'}
                               </button>
@@ -1606,8 +1606,8 @@ export default function AccountPage() {
                         </div>
 
                         {/* Arena qaydaları */}
-                        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                          <div>
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 sm:px-4">
+                          <div className="min-w-0">
                             <div className="text-xs font-semibold text-white">
                               Arena təhlükəsizlik qaydaları
                             </div>
@@ -1619,7 +1619,7 @@ export default function AccountPage() {
                           </div>
                           <Link
                             to="/qaydalar"
-                            className="rounded-lg border border-ice-300/30 bg-ice-400/10 px-2.5 py-1 text-[11px] font-bold text-ice-200 transition hover:bg-ice-400/20"
+                            className="shrink-0 whitespace-nowrap rounded-lg border border-ice-300/30 bg-ice-400/10 px-2.5 py-1 text-[11px] font-bold text-ice-200 transition hover:bg-ice-400/20"
                           >
                             Qaydalara bax
                           </Link>
@@ -1630,11 +1630,11 @@ export default function AccountPage() {
 
                   {/* 3. Sürətli Keçidlər və Hesabdan Çıxış (yalnız müştəri hesabı üçün) */}
                   {!isStaff && (
-                    <div className="glass rounded-2xl border border-white/10 p-6">
+                    <div className="glass rounded-2xl border border-white/10 p-4 sm:p-6">
                       <div className="text-[11px] font-bold uppercase tracking-wider text-frost/55">
                         Sürətli əməliyyatlar
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-2.5">
+                      <div className="mt-3 grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2">
                         <Link
                           to="/biletlerim"
                           className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-xs font-semibold text-white transition hover:border-ice-300/40 hover:bg-white/[0.06]"

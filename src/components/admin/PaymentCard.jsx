@@ -6,16 +6,20 @@ const STATUS_META = {
     label: 'Uğurlu',
     className: 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200',
   },
+  REFUNDED: {
+    label: 'İadə edilib',
+    className: 'border-sky-300/30 bg-sky-400/10 text-sky-200',
+  },
   FAILED: { label: 'Uğursuz', className: 'border-red-300/30 bg-red-400/10 text-red-200' },
 }
 
 export default function PaymentCard({ payment, busy, onChange }) {
   const meta = STATUS_META[payment.status] || STATUS_META.PENDING
   return (
-    <article className="glass-strong rounded-xl p-5">
+    <article className="glass-strong min-w-0 rounded-xl p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-frost/40">
+          <p className="break-all text-[10px] font-bold uppercase tracking-wider text-frost/40">
             {payment.reference || payment.transactionId}
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-white">

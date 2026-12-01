@@ -67,12 +67,12 @@ export default function VolunteerShiftsPage() {
         title="Smen seçimi"
         description="Gün üzrə mövcud könüllü smenlərini görün və özünüzə uyğun intervalı seçin. Koordinator sonradan stansiya təyin edəcək."
         actions={
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <ShiftDateFilter value={date} onChange={setDate} label="Smen tarixi" />
             <button
               type="button"
               onClick={load}
-              className="btn-ghost !px-4 !py-2 text-xs"
+              className="btn-ghost px-4 py-2 text-xs"
             >
               Yenilə
             </button>
@@ -108,7 +108,7 @@ export default function VolunteerShiftsPage() {
         ))}
 
       <div className="grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-        <div className="glass overflow-hidden rounded-xl">
+        <div className="glass min-w-0 overflow-hidden rounded-xl">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
             <div>
               <h3 className="font-display text-lg font-bold text-white">
@@ -188,7 +188,7 @@ export default function VolunteerShiftsPage() {
           </div>
         </div>
 
-        <div className="glass overflow-hidden rounded-xl">
+        <div className="glass min-w-0 overflow-hidden rounded-xl">
           <div className="border-b border-white/10 p-4">
             <h3 className="font-display text-lg font-bold text-white">Mənim smenlərim</h3>
             <p className="mt-0.5 text-xs text-frost/40">

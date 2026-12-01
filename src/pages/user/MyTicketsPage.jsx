@@ -257,14 +257,14 @@ export default function MyTicketsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-28 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
       <SectionTitle
         eyebrow="Müştəri paneli"
         title="Biletlərim"
         description="Keçmiş və aktiv biletləriniz, QR kodlarınız və konki rezervasiyasının əl ilə aktivləşdirilməsi."
       />
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
           {[
             { key: 'active', label: 'Aktiv biletlər' },
@@ -275,7 +275,7 @@ export default function MyTicketsPage() {
               key={tab.key}
               type="button"
               onClick={() => setFilter(tab.key)}
-              className={`rounded-md px-4 py-2 text-sm font-bold transition-colors ${
+              className={`rounded-md px-3.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm ${
                 filter === tab.key
                   ? 'bg-ice-400 text-night-950'
                   : 'glass text-frost/65 hover:text-white'
@@ -285,18 +285,18 @@ export default function MyTicketsPage() {
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Bilet kodu, tarix və ya razmer..."
-            className="w-full rounded-xl border border-white/15 bg-night-900/70 px-3.5 py-2 text-xs text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-60"
+            className="w-full rounded-xl border border-white/15 bg-night-900/70 px-3.5 py-2 text-base text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-60 sm:text-xs"
           />
-          <button type="button" onClick={() => load()} className="btn-ghost !py-2.5">
+          <button type="button" onClick={() => load()} className="btn-ghost flex-1 py-2.5 sm:flex-none">
             Yenilə
           </button>
-          <Link to="/bilet" className="btn-primary !py-2.5">
+          <Link to="/bilet" className="btn-primary flex-1 py-2.5 sm:flex-none">
             Yeni bilet al
           </Link>
         </div>
@@ -348,9 +348,9 @@ export default function MyTicketsPage() {
             return (
               <article
                 key={`${ticket.source}-${ticket.ticketCode}`}
-                className="glass-strong overflow-hidden rounded-xl"
+                className="glass-strong min-w-0 overflow-hidden rounded-xl"
               >
-                <div className="flex items-start justify-between gap-4 border-b border-dashed border-white/20 px-5 py-4">
+                <div className="flex items-start justify-between gap-3 border-b border-dashed border-white/20 px-4 py-4 sm:gap-4 sm:px-5">
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-ice-300">
                       {isBooking ? 'Onlayn bilet' : 'Kassa bileti'}
@@ -367,8 +367,8 @@ export default function MyTicketsPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-5 p-5 sm:flex-row">
-                  <div className="flex shrink-0 flex-col items-center gap-2 self-start">
+                <div className="flex flex-col gap-4 p-4 sm:flex-row sm:gap-5 sm:p-5">
+                  <div className="flex shrink-0 flex-col items-center gap-2 self-center sm:self-start">
                     <div
                       ref={(el) => {
                         qrRefs.current[ticket.ticketCode] = el

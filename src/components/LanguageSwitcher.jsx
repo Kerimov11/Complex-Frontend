@@ -8,7 +8,7 @@ export default function LanguageSwitcher({ full = false, className = '' }) {
     return (
       <div
         data-no-translate="true"
-        className={`grid grid-cols-3 gap-2.5 ${className}`}
+        className={`grid grid-cols-3 gap-2 sm:gap-2.5 ${className}`}
       >
         {languages.map((item) => {
           const active = lang === item.code;
@@ -17,14 +17,16 @@ export default function LanguageSwitcher({ full = false, className = '' }) {
               key={item.code}
               type="button"
               onClick={() => setLang(item.code)}
-              className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all border flex items-center justify-center gap-2 ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2 text-xs font-semibold transition-all sm:flex-row sm:gap-2 sm:px-3 sm:py-2.5 ${
                 active
-                  ? 'bg-sky-500/20 text-sky-300 border-sky-400/50 shadow-[0_0_15px_rgba(56,189,248,0.18)]'
-                  : 'bg-slate-950/60 text-slate-400 border-slate-800/80 hover:text-slate-200 hover:border-slate-700'
+                  ? 'border-sky-400/50 bg-sky-500/20 text-sky-300 shadow-[0_0_15px_rgba(56,189,248,0.18)]'
+                  : 'border-slate-800/80 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
               }`}
             >
-              <span className="uppercase font-bold tracking-wider">{item.label}</span>
-              <span className="text-[11px] opacity-80">({item.fullLabel})</span>
+              <span className="font-bold uppercase tracking-wider">{item.label}</span>
+              <span className="max-w-full truncate text-[10px] opacity-80 sm:text-[11px]">
+                ({item.fullLabel})
+              </span>
             </button>
           );
         })}

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 // Poster kimi xarici şəkil istifadə etmirik: keçid zamanı 1 saniyəlik
@@ -15,54 +16,63 @@ const STATS = [
 ]
 
 export default function Hero() {
-  return (
-    <section className="relative flex min-h-screen flex-col justify-end overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            '#0b1220',
-        }}
-      >
-        <video
-          className="h-full w-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none'
-          }}
-        >
-          {VIDEO_SOURCES.map((src) => (
-            <source key={src} src={src} type="video/mp4" />
-          ))}
-        </video>
-        <div className="absolute inset-0 bg-night-950/60" />
-              </div>
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : false
+  )
+  const [videoFailed, setVideoFailed] = useState(false)
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 pb-40 pt-40 sm:px-6">
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e) => setIsDesktop(e.matches)
+    setIsDesktop(mql.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
+  return (
+    <section className="relative flex min-h-svh flex-col justify-end overflow-hidden lg:min-h-dvh">
+      <div className="absolute inset-0 bg-night-900">
+        {isDesktop && !videoFailed && (
+          <video
+            className="h-full w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onError={() => setVideoFailed(true)}
+          >
+            {VIDEO_SOURCES.map((src) => (
+              <source key={src} src={src} type="video/mp4" />
+            ))}
+          </video>
+        )}
+        <div className="absolute inset-0 bg-night-950/60" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-24 sm:pt-36 lg:pb-40 lg:pt-40">
         <div className="max-w-3xl">
           <div className="flex flex-wrap gap-2">
             <span className="chip">HƏİKK - Buz Arenası</span>
             <span className="chip chip-ice">Nizami metrosu yaxınlığında</span>
           </div>
 
-          <h1 className="mt-6 font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 font-display text-3xl font-bold leading-tight text-white sm:mt-6 sm:text-5xl lg:text-6xl">
             Buz Arenası -{' '}
             <span className="text-gradient-ice">
               buzda sürüşün ritmini hiss et
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-frost/75 sm:text-lg">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-frost/75 sm:mt-6 sm:text-lg">
             Beynəlxalq standartlara cavab verən buz səthimizdə açıq konkisürmə,
             məşğələlər və xüsusi tədbirlər. Canlı yayımı izlə, konki ölçünü
             rezervasiya et və vaxtını buza ayır.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-4">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
             <Link to="/bilet" className="btn-primary">
               Bilet al
               <svg
@@ -86,13 +96,16 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-12 grid max-w-lg grid-cols-3 gap-4">
+          <div className="mt-8 grid max-w-lg grid-cols-3 gap-2 sm:mt-12 sm:gap-4">
             {STATS.map((s) => (
-              <div key={s.label} className="glass rounded-lg px-4 py-4 text-center">
-                <p className="font-display text-2xl font-bold text-white">
+              <div
+                key={s.label}
+                className="glass min-w-0 rounded-lg px-2 py-3 text-center sm:px-4 sm:py-4"
+              >
+                <p className="font-display text-lg font-bold text-white sm:text-2xl">
                   {s.value}
                 </p>
-                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-frost/55">
+                <p className="mt-1 break-words text-[10px] font-medium uppercase tracking-wider text-frost/55 sm:text-[11px]">
                   {s.label}
                 </p>
               </div>

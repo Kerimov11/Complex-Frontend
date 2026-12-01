@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { formatPrice } from '../../utils/ticket'
 
 const inputCls =
-  'mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60'
+  'mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-base text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60 sm:text-sm'
 
 const labelCls =
   'text-[10px] font-bold uppercase tracking-wider text-frost/45'
@@ -175,7 +175,7 @@ export default function PaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[130] grid place-items-center overflow-y-auto bg-night-950/85 p-4"
+      className="fixed inset-0 z-[130] flex items-center justify-center bg-night-950/85 p-3 sm:p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onClose()
@@ -185,18 +185,18 @@ export default function PaymentModal({
         role="dialog"
         aria-modal="true"
         aria-label="Ödəniş"
-        className="glass-strong my-6 w-full max-w-lg overflow-hidden rounded-xl border border-white/15"
+        className="glass-strong flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-white/15 sm:max-h-[calc(100dvh-2rem)]"
       >
-        <div className="relative border-b border-white/10 p-6 pb-5">
+        <div className="relative shrink-0 border-b border-white/10 p-4 pr-12 sm:p-6 sm:pb-5 sm:pr-14">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[10px] font-bold uppercase tracking-wider text-ice-200">
               Təhlükəsiz ödəniş
             </p>
-            <span className="chip !py-0 text-[10px] uppercase text-amber-200">
+            <span className="chip py-0 text-[10px] uppercase text-amber-200">
               Demo gateway
             </span>
           </div>
-          <h2 className="mt-1 font-display text-2xl font-bold text-white">
+          <h2 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
             Ödənişi tamamlayın
           </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-frost/60">
@@ -212,7 +212,7 @@ export default function PaymentModal({
             onClick={() => !busy && onClose()}
             disabled={busy}
             aria-label="Bağla"
-            className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-frost/70 transition-colors hover:text-white disabled:opacity-40"
+            className="absolute right-3.5 top-3.5 grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-frost/70 transition-colors hover:text-white disabled:opacity-40 sm:right-4 sm:top-4"
           >
             <svg
               viewBox="0 0 24 24"
@@ -228,9 +228,9 @@ export default function PaymentModal({
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="relative overflow-hidden rounded-lg border border-ice-300/25 bg-night-950 p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-ice-200">
                 Ice Arena
               </span>
@@ -238,7 +238,7 @@ export default function PaymentModal({
                 {detectCardBrand(onlyDigits(card.number)) || 'VISA / MC / AMEX'}
               </span>
             </div>
-            <p className="mt-6 font-mono text-lg font-semibold tracking-wider text-white">
+            <p className="mt-5 break-words font-mono text-base font-semibold tracking-wider text-white sm:mt-6 sm:text-lg">
               {card.number || '•••• •••• •••• ••••'}
             </p>
             <div className="mt-4 flex items-end justify-between gap-4">

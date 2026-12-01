@@ -37,19 +37,19 @@ export default function TicketCard({ ticket }) {
   )
 
   return (
-    <div className="glass-strong overflow-hidden rounded-xl">
-      <div className="flex items-center justify-between gap-4 border-b border-dashed border-white/20 px-6 py-4">
-        <div>
+    <div className="glass-strong min-w-0 overflow-hidden rounded-xl">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-white/20 px-4 py-4 sm:items-center sm:gap-4 sm:px-6">
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-wider text-ice-300">
             Rəqəmsal bilet / Digital Ticket
           </p>
-          <p className="mt-1 font-display text-xl font-bold tracking-wider text-white">
+          <p className="mt-1 break-all font-display text-lg font-bold tracking-wider text-white sm:text-xl">
             {id}
           </p>
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           {isPendingReview ? (
-            <span className="chip border border-amber-300/40 bg-amber-400/15 text-amber-100 uppercase">
+            <span className="chip border border-amber-300/40 bg-amber-400/15 uppercase text-amber-100">
               Təsdiq gözləyir
             </span>
           ) : (
@@ -61,8 +61,8 @@ export default function TicketCard({ ticket }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-        <div className="relative grid shrink-0 place-items-center overflow-hidden rounded-lg border border-white/10 bg-white p-4 text-night-950">
+      <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+        <div className="relative grid shrink-0 place-items-center self-center overflow-hidden rounded-lg border border-white/10 bg-white p-4 text-night-950 sm:self-auto">
           <div
             className={
               isPendingReview
@@ -185,8 +185,8 @@ export default function TicketCard({ ticket }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.03] px-6 py-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.03] px-4 py-4 sm:px-6">
+        <div className="min-w-0">
           <p className="text-xs text-frost/55">
             Giriş üçün bu çeki girişdə işçiyə göstərin. QR kod yalnız bir dəfə
             skan edilir.
@@ -197,15 +197,15 @@ export default function TicketCard({ ticket }) {
             </p>
           )}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => window.print()}
-            className="btn-ghost !px-4 !py-2 text-xs !font-bold uppercase"
+            className="btn-ghost px-4 py-2 text-xs font-bold uppercase"
           >
             Çap et
           </button>
-          <Link to="/canli" className="btn-primary !px-4 !py-2 text-xs uppercase">
+          <Link to="/canli" className="btn-primary px-4 py-2 text-xs uppercase">
             Canlı yayım
           </Link>
         </div>

@@ -76,7 +76,7 @@ export default function AdminLayout() {
           </div>
         ))}
 
-      <div className="grid gap-3 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-5">
         <AdminSidebar />
         <main className="min-w-0">
           <Outlet />

@@ -110,7 +110,7 @@ export default function IdentityVerificationFields({
             onChange={(e) => onDocumentNumberChange(e.target.value)}
             maxLength={30}
             placeholder="AA1234567"
-            className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-sm uppercase text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60"
+            className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-base uppercase text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60 sm:text-sm"
           />
         </div>
         <div>
@@ -123,7 +123,7 @@ export default function IdentityVerificationFields({
             onChange={(e) => onFinCodeChange(e.target.value.toUpperCase())}
             maxLength={7}
             placeholder="5ABC123"
-            className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-sm uppercase text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60"
+            className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-base uppercase text-white placeholder-frost/30 outline-none transition-colors focus:border-ice-300/60 sm:text-sm"
           />
         </div>
       </div>

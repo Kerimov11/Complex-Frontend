@@ -68,20 +68,20 @@ export default function AgeVerificationModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[130] grid place-items-center overflow-y-auto bg-night-950/90 p-4"
+      className="fixed inset-0 z-[130] flex items-center justify-center bg-night-950/90 p-3 sm:p-4"
       role="presentation"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Yaş təsdiqi"
-        className="glass-strong my-6 w-full max-w-md overflow-hidden rounded-xl border border-white/15"
+        className="glass-strong flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-white/15 sm:max-h-[calc(100dvh-2rem)]"
       >
-        <div className="border-b border-white/10 p-6 pb-5">
+        <div className="shrink-0 border-b border-white/10 p-4 pb-4 sm:p-6 sm:pb-5">
           <p className="text-[10px] font-bold uppercase tracking-wider text-ice-200">
             Yaş təsdiqi
           </p>
-          <h2 className="mt-1 font-display text-2xl font-bold text-white">
+          <h2 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
             {underage ? 'Bilet alışı mümkün deyil' : 'Yaşınızı təsdiqləyin'}
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-frost/60">
@@ -90,7 +90,7 @@ export default function AgeVerificationModal() {
           </p>
         </div>
 
-        <div className="p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
           {underage ? (
             <>
               <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-4">
@@ -124,7 +124,7 @@ export default function AgeVerificationModal() {
                   onChange={(e) => setDateOfBirth(e.target.value)}
                   min="1900-01-01"
                   max={maxDate}
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-white outline-none transition-colors focus:border-ice-300/60"
+                  className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-base text-white outline-none transition-colors focus:border-ice-300/60 sm:text-sm"
                   autoFocus
                   required
                 />

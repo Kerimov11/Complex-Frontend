@@ -176,14 +176,14 @@ export default function AuditLogsPage() {
               value={dateFilter}
               max={todayStr}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="rounded-lg border border-white/15 bg-night-900 px-2.5 py-1.5 text-xs font-bold text-white outline-none [color-scheme:dark]"
+              className="rounded-lg border border-white/15 bg-night-900 px-2.5 py-1.5 text-base font-bold text-white outline-none [color-scheme:dark] sm:text-xs"
             />
           </div>
 
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="rounded-lg border border-white/15 bg-night-900 px-3 py-1.5 text-xs font-semibold text-white outline-none"
+            className="rounded-lg border border-white/15 bg-night-900 px-3 py-1.5 text-base font-semibold text-white outline-none sm:text-xs"
           >
             {ACTION_FILTERS.map((a) => (
               <option key={a.key} value={a.key}>
@@ -198,7 +198,7 @@ export default function AuditLogsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="İcraçı (@kassir, @admin), bilet kodu (SAV-...), razmer və ya təfərrüat üzrə axtar..."
-          className="w-full rounded-xl border border-white/15 bg-night-950/70 px-4 py-2.5 text-xs text-white placeholder-frost/40 outline-none focus:border-ice-300/50"
+          className="w-full rounded-xl border border-white/15 bg-night-950/70 px-4 py-2.5 text-base text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:text-xs"
         />
       </div>
 

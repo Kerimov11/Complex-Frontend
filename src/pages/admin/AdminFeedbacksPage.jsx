@@ -237,7 +237,7 @@ export default function AdminFeedbacksPage() {
             <select
               value={ratingFilter}
               onChange={(e) => setRatingFilter(Number(e.target.value))}
-              className="rounded-lg border border-white/15 bg-night-900 px-3 py-1.5 text-xs font-semibold text-white outline-none"
+              className="rounded-lg border border-white/15 bg-night-900 px-3 py-1.5 text-base font-semibold text-white outline-none sm:text-xs"
             >
               <option value={0}>Bütün ulduzlar</option>
               {[5, 4, 3, 2, 1].map((r) => (
@@ -264,7 +264,7 @@ export default function AdminFeedbacksPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Müştəri adı, @istifadəçi, mövzu və ya mətn üzrə axtar..."
-          className="w-full rounded-xl border border-white/15 bg-night-950/70 px-4 py-2.5 text-xs text-white placeholder-frost/40 outline-none focus:border-ice-300/50"
+          className="w-full rounded-xl border border-white/15 bg-night-950/70 px-4 py-2.5 text-base text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:text-xs"
         />
       </div>
 
@@ -369,7 +369,7 @@ export default function AdminFeedbacksPage() {
                       }))
                     }
                     placeholder="Müştəriyə rəsmi cavab yazın (Müştərinin Hesabım -> Geri dönüş və Bildirişlər bölməsinə düşəcək)..."
-                    className="flex-1 rounded-xl border border-white/15 bg-night-900/80 px-3.5 py-2 text-xs text-white placeholder-frost/35 outline-none focus:border-ice-300/50"
+                    className="flex-1 rounded-xl border border-white/15 bg-night-900/80 px-3.5 py-2 text-base text-white placeholder-frost/35 outline-none focus:border-ice-300/50 sm:text-xs"
                   />
                   <button
                     type="button"

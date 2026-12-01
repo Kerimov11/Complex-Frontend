@@ -4,16 +4,16 @@ import { SITE } from '../data/config'
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-32 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pt-32">
       <SectionTitle
         eyebrow="Əlaqə"
         title="Bizi tapmaq asandır"
         description="Nizami metrosunun yaxınlığında, Avropa otelinin yanında."
       />
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-2">
-        <div className="space-y-5">
-          <div className="glass rounded-xl p-7">
+      <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-2">
+        <div className="min-w-0 space-y-5">
+          <div className="glass rounded-xl p-5 sm:p-7">
             <p className="font-display text-sm font-bold uppercase tracking-wider text-ice-200">
               Ünvan
             </p>
@@ -21,7 +21,7 @@ export default function ContactPage() {
               {SITE.address}
             </p>
             <p className="mt-1 text-sm text-frost/65">{SITE.metro}</p>
-            <p className="mt-2 font-mono text-xs tracking-wide text-frost/45">
+            <p className="mt-2 break-words font-mono text-xs tracking-wide text-frost/45">
               {SITE.coordsLabel}
             </p>
             <p className="mt-4 flex flex-wrap gap-2">
@@ -33,7 +33,7 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="glass rounded-xl p-7">
+          <div className="glass rounded-xl p-5 sm:p-7">
             <p className="font-display text-sm font-bold uppercase tracking-wider text-ice-200">
               Əlaqə
             </p>
@@ -62,7 +62,7 @@ export default function ContactPage() {
               ))}
               <a
                 href={`mailto:${SITE.email}`}
-                className="flex items-center gap-3 text-frost/80 transition-colors hover:text-white"
+                className="flex min-w-0 items-center gap-3 break-all text-frost/80 transition-colors hover:text-white sm:break-normal"
               >
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-ice-400/15 text-ice-200">
                   <svg
@@ -110,13 +110,13 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="glass flex h-full min-h-[380px] flex-col overflow-hidden rounded-xl">
-          <div className="flex flex-wrap items-center gap-3 border-b border-white/10 bg-white/[0.04] px-5 py-4">
+        <div className="glass flex h-full min-h-[380px] min-w-0 flex-col overflow-hidden rounded-xl">
+          <div className="flex flex-wrap items-center gap-2.5 border-b border-white/10 bg-white/[0.04] px-4 py-3.5 sm:gap-3 sm:px-5 sm:py-4">
             <a
               href={SITE.directionsLink}
               target="_blank"
               rel="noreferrer"
-              className="btn-primary !px-4 !py-2 text-sm"
+              className="btn-primary px-4 py-2 text-sm"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -136,11 +136,11 @@ export default function ContactPage() {
               href={SITE.mapLink}
               target="_blank"
               rel="noreferrer"
-              className="btn-ghost !px-4 !py-2 text-sm"
+              className="btn-ghost px-4 py-2 text-sm"
             >
               Google Maps-də aç
             </a>
-            <span className="chip ml-auto">{SITE.coordsLabel}</span>
+            <span className="chip sm:ml-auto">{SITE.coordsLabel}</span>
           </div>
           <iframe
             title="Buz Arenası - xəritə (Tbilisi prospekti 12, Bakı)"

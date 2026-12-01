@@ -180,7 +180,7 @@ export default function AdminSidebar() {
   }
 
   return (
-    <aside className="lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
+    <aside className="min-w-0 max-w-full lg:sticky lg:top-24 lg:h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pr-1">
       <div className="glass-strong hidden overflow-hidden rounded-xl lg:block">
         <div className="border-b border-white/10 px-5 py-5">
           <p className="text-[10px] font-bold uppercase tracking-wider text-ice-300">
@@ -234,7 +234,7 @@ export default function AdminSidebar() {
         </div>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden hide-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0">
+      <div className="hide-scrollbar flex w-full max-w-full gap-1.5 overflow-x-auto pb-1 lg:hidden">
         {mobileItems.map((item) => (
           <NavLink
             key={item.to}

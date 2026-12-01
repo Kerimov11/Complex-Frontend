@@ -32,9 +32,9 @@ export default function HomePage() {
         <SafetyNotice />
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="min-w-0">
             <SectionTitle
               align="left"
               eyebrow="Canlı yayım"
@@ -103,10 +103,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="glass relative overflow-hidden rounded-xl p-8 sm:p-12">
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:pb-20">
+        <div className="glass relative overflow-hidden rounded-xl p-5 sm:p-12">
           <div className="relative grid items-center gap-8 lg:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <p className="font-display text-sm font-bold uppercase tracking-wider text-ice-200">
                 Məşğələlər və klublar
               </p>
@@ -122,7 +122,7 @@ export default function HomePage() {
                   <a
                     key={c.name}
                     href={`tel:${c.phone.replace(/\s/g, '')}`}
-                    className="glass flex items-center justify-between gap-4 rounded-xl px-4 py-3 text-sm transition-colors hover:border-ice-300/40"
+                    className="glass flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm transition-colors hover:border-ice-300/40"
                   >
                     <span className="font-semibold text-white">{c.name}</span>
                     <span className="text-ice-200">{c.phone}</span>

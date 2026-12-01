@@ -18,10 +18,10 @@ export default function Footer() {
     <footer className="relative z-10 mt-24 border-t border-white/10 bg-night-900/80 pb-28 pt-16 sm:pb-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-4">
               <Logo compact size="lg" />
-              <div className="leading-tight">
+              <div className="min-w-0 leading-tight">
                 <p className="font-display text-base font-bold leading-snug text-white sm:text-lg">
                   Heydər Əliyev İdman və Konsert Kompleksi
                 </p>
@@ -84,9 +84,12 @@ export default function Footer() {
             </p>
             <ul className="mt-4 space-y-2.5 text-sm text-frost/70">
               {SITE.workingHours.map((w) => (
-                <li key={w.day} className="flex items-baseline justify-between gap-x-2">
+                <li
+                  key={w.day}
+                  className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5"
+                >
                   <span className="shrink-0">{w.day}</span>
-                  <span className="ml-auto whitespace-nowrap text-right text-[13px] font-semibold tabular-nums text-frost">
+                  <span className="ml-auto text-right text-[13px] font-semibold tabular-nums text-frost sm:whitespace-nowrap">
                     {w.ranges.join(' / ')}
                   </span>
                 </li>
@@ -136,7 +139,7 @@ export default function Footer() {
               <p>
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="text-ice-200 hover:text-white"
+                  className="break-all text-ice-200 hover:text-white sm:break-normal"
                 >
                   {SITE.email}
                 </a>
@@ -157,7 +160,7 @@ export default function Footer() {
             {SITE.official.company}
           </p>
           <div className="mt-3 flex flex-col gap-1.5 text-sm text-frost/70 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
-            <span>{`Ünvan: ${SITE.official.legalAddress}`}</span>
+            <span className="break-words">{`Ünvan: ${SITE.official.legalAddress}`}</span>
             <a
               href={SITE.official.phoneHref}
               className="transition-colors hover:text-white"
@@ -166,7 +169,7 @@ export default function Footer() {
             </a>
             <a
               href={`mailto:${SITE.official.email}`}
-              className="transition-colors hover:text-white"
+              className="break-all transition-colors hover:text-white sm:break-normal"
             >
               {`Email: ${SITE.official.email}`}
             </a>

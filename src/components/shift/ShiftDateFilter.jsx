@@ -12,7 +12,7 @@ export default function ShiftDateFilter({ value, onChange, label = 'Tarix' }) {
         min={todayISO()}
         max={addDaysISO(13)}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+        className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
       />
     </label>
   )

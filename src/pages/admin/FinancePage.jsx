@@ -207,7 +207,7 @@ export default function FinancePage() {
           <select
             value={channel}
             onChange={(event) => setChannel(event.target.value)}
-            className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+            className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
           >
             <option value="">Bütün kanallar</option>
             <option value="ONLINE">Onlayn</option>
@@ -217,7 +217,7 @@ export default function FinancePage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Referans, istifadəçi..."
-            className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50"
+            className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50 sm:text-sm"
           />
         </div>
       </div>

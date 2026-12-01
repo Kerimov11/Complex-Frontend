@@ -20,7 +20,7 @@ export default function Logo({ compact = false, size = 'md', to = '/' }) {
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3"
+      className="group flex min-w-0 items-center gap-2.5 sm:gap-3"
       title="Heydər Əliyev İdman və Konsert Kompleksi (HƏİKK)"
       aria-label="Heydər Əliyev İdman və Konsert Kompleksi - ana səhifə"
     >
@@ -41,13 +41,13 @@ export default function Logo({ compact = false, size = 'md', to = '/' }) {
         <div className="min-w-0 leading-tight">
           {/* Geniş ekranlarda tam ad, dar ekranlarda qısa HƏİKK -
               başlıq heç vaxt sıxlıqla dolmur. */}
-          <p className="whitespace-nowrap font-display text-sm font-bold tracking-wide text-white">
+          <p className="truncate font-display text-sm font-bold tracking-wide text-white lg:whitespace-nowrap">
             <span className={isRu ? 'hidden min-[1440px]:inline' : 'hidden xl:inline'}>
               Heydər Əliyev İdman və Konsert Kompleksi
             </span>
             <span className={isRu ? 'min-[1440px]:hidden' : 'xl:hidden'}>HƏİKK</span>
           </p>
-          <p className="text-gradient-ice font-display text-sm font-bold tracking-wider">
+          <p className="text-gradient-ice truncate font-display text-xs font-bold tracking-wider sm:text-sm">
             BUZ ARENASI
           </p>
         </div>

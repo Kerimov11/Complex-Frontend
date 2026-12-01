@@ -241,7 +241,7 @@ export default function StaffManagementPage() {
                 required
                 value={editForm.firstName}
                 onChange={(e) => setEditForm((f) => ({ ...f, firstName: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
               />
             </label>
             <label className="block">
@@ -252,7 +252,7 @@ export default function StaffManagementPage() {
                 required
                 value={editForm.lastName}
                 onChange={(e) => setEditForm((f) => ({ ...f, lastName: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
               />
             </label>
             <label className="block">
@@ -263,7 +263,7 @@ export default function StaffManagementPage() {
                 required
                 value={editForm.username}
                 onChange={(e) => setEditForm((f) => ({ ...f, username: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
               />
             </label>
             <label className="block">
@@ -275,7 +275,7 @@ export default function StaffManagementPage() {
                 required
                 value={editForm.email}
                 onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
               />
             </label>
             <label className="block">
@@ -285,7 +285,7 @@ export default function StaffManagementPage() {
               <input
                 value={editForm.phoneNumber}
                 onChange={(e) => setEditForm((f) => ({ ...f, phoneNumber: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
               />
             </label>
             <label className="block">
@@ -295,7 +295,7 @@ export default function StaffManagementPage() {
               <select
                 value={editForm.role}
                 onChange={(e) => setEditForm((f) => ({ ...f, role: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
               >
                 {STAFF_ROLE_OPTIONS.map((role) => (
                   <option key={role} value={role}>
@@ -314,7 +314,7 @@ export default function StaffManagementPage() {
                 value={editForm.password}
                 onChange={(e) => setEditForm((f) => ({ ...f, password: e.target.value }))}
                 placeholder="Minimum 6 simvol"
-                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50"
+                className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50 sm:text-sm"
               />
             </label>
           </div>
@@ -347,7 +347,7 @@ export default function StaffManagementPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Ad, istifadəçi adı və ya e-poçt..."
-            className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50 sm:w-72"
+            className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50 sm:w-72 sm:text-sm"
           />
         </div>
 
@@ -403,7 +403,7 @@ export default function StaffManagementPage() {
                       value={currentRole}
                       onChange={(event) => changeRole(member, event.target.value)}
                       disabled={busyKey === String(member.id)}
-                      className="rounded-xl border border-white/10 bg-night-900/80 px-3 py-2 text-xs font-bold text-white outline-none focus:border-ice-300/50 disabled:opacity-50"
+                      className="rounded-xl border border-white/10 bg-night-900/80 px-3 py-2 text-base font-bold text-white outline-none focus:border-ice-300/50 disabled:opacity-50 sm:text-xs"
                     >
                       {STAFF_ROLE_OPTIONS.map((role) => (
                         <option key={role} value={role}>

@@ -76,7 +76,7 @@ const ICONS = {
 
 export default function ActivitiesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-32 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pt-32">
       <SectionTitle
         eyebrow="Fəaliyyətlər"
         title="Buzda hər kəs üçün fəaliyyət"
@@ -107,8 +107,8 @@ export default function ActivitiesPage() {
         ))}
       </div>
 
-      <div className="mt-14 grid gap-8 lg:grid-cols-2">
-        <div className="glass rounded-xl p-8">
+      <div className="mt-14 grid gap-6 sm:gap-8 lg:grid-cols-2">
+        <div className="glass min-w-0 rounded-xl p-5 sm:p-8">
           <p className="font-display text-lg font-bold text-white">
             Məşğələ klubları
           </p>
@@ -119,7 +119,7 @@ export default function ActivitiesPage() {
             {SITE.clubs.map((c) => (
               <div
                 key={c.name}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-5 py-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3.5 sm:px-5 sm:py-4"
               >
                 <div>
                   <p className="font-display font-bold text-white">{c.name}</p>
@@ -127,7 +127,7 @@ export default function ActivitiesPage() {
                 </div>
                 <a
                   href={`tel:${c.phone.replace(/\s/g, '')}`}
-                  className="btn-primary !px-4 !py-2 text-xs uppercase"
+                  className="btn-primary px-4 py-2 text-xs uppercase"
                 >
                   {c.phone}
                 </a>
@@ -136,26 +136,26 @@ export default function ActivitiesPage() {
           </div>
         </div>
 
-        <div className="glass rounded-xl p-8">
+        <div className="glass min-w-0 rounded-xl p-5 sm:p-8">
           <p className="font-display text-lg font-bold text-white">
             Kampaniyalar
           </p>
           <div className="mt-4 space-y-3 text-sm text-frost/70">
-            <p className="flex items-center gap-2">
-              <span className="chip chip-ice">Ailə</span>
-              Ailə endirimi - 1 nəfər pulsuz (2+1 / 3+1)
+            <p className="flex items-start gap-2.5">
+              <span className="chip chip-ice shrink-0">Ailə</span>
+              <span>Ailə endirimi - 1 nəfər pulsuz (2+1 / 3+1)</span>
             </p>
-            <p className="flex items-center gap-2">
-              <span className="chip chip-ice">5+1</span>
-              6 nəfərdən 1 nəfər pulsuz
+            <p className="flex items-start gap-2.5">
+              <span className="chip chip-ice shrink-0">5+1</span>
+              <span>6 nəfərdən 1 nəfər pulsuz</span>
             </p>
-            <p className="flex items-center gap-2">
-              <span className="chip chip-ice">20%</span>
-              Bazar 10:00 - 12:00 arası
+            <p className="flex items-start gap-2.5">
+              <span className="chip chip-ice shrink-0">20%</span>
+              <span>Bazar 10:00 - 12:00 arası</span>
             </p>
-            <p className="flex items-center gap-2">
-              <span className="chip chip-ice">Aylıq</span>
-              12 giriş = 180 AZN, öz konkim ilə = 120 AZN
+            <p className="flex items-start gap-2.5">
+              <span className="chip chip-ice shrink-0">Aylıq</span>
+              <span>12 giriş = 180 AZN, öz konkim ilə = 120 AZN</span>
             </p>
           </div>
           <Link to="/qiymetler" className="btn-primary mt-6">

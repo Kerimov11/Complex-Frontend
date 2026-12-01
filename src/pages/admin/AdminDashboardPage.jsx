@@ -94,8 +94,8 @@ export default function AdminDashboardPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-night-900/80 px-2.5 py-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-frost/45">
+            <div className="flex min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-white/10 bg-night-900/80 px-2.5 py-1.5">
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-frost/45">
                 Tarix:
               </span>
               <input
@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
                 onChange={(e) => {
                   if (e.target.value) setSelectedDate(e.target.value)
                 }}
-                className="bg-transparent text-xs font-bold text-white outline-none [color-scheme:dark]"
+                className="min-w-0 bg-transparent text-base font-bold text-white outline-none [color-scheme:dark] sm:text-xs"
               />
             </div>
 
@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
                   .downloadDashboardCsv(selectedDate)
                   .catch((err) => setError(err?.message || 'CSV yüklənmədi.'))
               }
-              className="btn-ghost !px-3.5 !py-2 text-xs"
+              className="btn-ghost px-3.5 py-2 text-xs"
             >
               📥 Excel (CSV)
             </button>
@@ -124,7 +124,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="btn-ghost !px-3.5 !py-2 text-xs"
+              className="btn-ghost px-3.5 py-2 text-xs"
             >
               📄 PDF / Çap
             </button>
@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => load(selectedDate)}
-              className="btn-ghost !px-4 !py-2 text-xs"
+              className="btn-ghost px-4 py-2 text-xs"
             >
               Yenilə
             </button>
@@ -141,7 +141,7 @@ export default function AdminDashboardPage() {
       />
 
       {!isToday && (
-        <div className="mb-4 flex items-center justify-between rounded-xl border border-ice-300/30 bg-ice-400/10 px-4 py-3 text-xs text-ice-100">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ice-300/30 bg-ice-400/10 px-4 py-3 text-xs text-ice-100">
           <div>
             <span className="font-bold text-ice-200">📅 Tarix analizi:</span> Hazırda{' '}
             <b>{formatDateAZ(selectedDate)}</b> tarixinin arxiv göstəricilərinə baxırsınız.
@@ -229,7 +229,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="mt-5 grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-            <div className="glass rounded-xl p-5">
+            <div className="glass min-w-0 rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-display text-lg font-bold text-white">
                   {isToday ? 'Bu günün seansları' : `${formatDateAZ(selectedDate)} seansları`}
@@ -276,8 +276,8 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="space-y-5">
-              <div className="glass rounded-xl p-5">
+            <div className="min-w-0 space-y-5">
+              <div className="glass rounded-xl p-4 sm:p-5">
                 <h3 className="font-display text-lg font-bold text-white">
                   {isToday ? 'Son 7 günün gəlir trendi' : `${formatDateAZ(selectedDate)} və əvvəlki 6 gün`}
                 </h3>

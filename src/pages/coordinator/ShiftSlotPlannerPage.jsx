@@ -44,7 +44,7 @@ function Time24Input({ value, onChange, label, placeholder }) {
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(formatTime24Input(e.target.value, value))}
-        className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2.5 text-sm font-semibold tabular-nums text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50"
+        className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2.5 text-base font-semibold tabular-nums text-white outline-none placeholder:text-frost/30 focus:border-ice-300/50 sm:text-sm"
         required
       />
     </label>
@@ -203,7 +203,7 @@ export default function ShiftSlotPlannerPage() {
       )}
 
       <div className="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
-        <form onSubmit={submit} className="glass h-fit rounded-xl p-5">
+        <form onSubmit={submit} className="glass h-fit min-w-0 rounded-xl p-4 sm:p-5">
           <h3 className="font-display text-lg font-bold text-white">
             {editingId ? 'Smeni redaktə et' : 'Yeni smen slotu'}
           </h3>
@@ -260,7 +260,7 @@ export default function ShiftSlotPlannerPage() {
           </div>
         </form>
 
-        <div className="glass overflow-hidden rounded-xl">
+        <div className="glass min-w-0 overflow-hidden rounded-xl">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4">
             <div>
               <h3 className="font-display text-lg font-bold text-white">

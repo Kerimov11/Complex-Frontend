@@ -216,7 +216,7 @@ export default function VerificationPage({ mode = 'turnstile' }) {
       )}
 
       <div className="grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
-        <div className="glass rounded-xl p-5">
+        <div className="glass min-w-0 rounded-xl p-4 sm:p-5">
           <form onSubmit={onSubmit}>
             <label className="block">
               <span className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-frost/45">
@@ -228,7 +228,7 @@ export default function VerificationPage({ mode = 'turnstile' }) {
                 onChange={(event) => setCode(event.target.value)}
                 placeholder="Məsələn: SAV-ABC-1234 və ya POS-XXXXXXXXXXXX"
                 autoFocus
-                className="w-full rounded-lg border border-white/10 bg-night-900/60 px-4 py-3.5 font-mono text-sm text-white outline-none placeholder:text-frost/25 focus:border-ice-300/50"
+                className="w-full rounded-lg border border-white/10 bg-night-900/60 px-4 py-3.5 font-mono text-base text-white outline-none placeholder:text-frost/25 focus:border-ice-300/50 sm:text-sm"
               />
             </label>
             <button
@@ -255,7 +255,7 @@ export default function VerificationPage({ mode = 'turnstile' }) {
           </p>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {result ? (
             <ScannedTicket
               result={result}
@@ -506,9 +506,9 @@ function ScannedTicket({ result, mode = 'turnstile', canHandover, busy, onHandov
       )}
 
       {/* Biletin Şəkli (Visual Digital Ticket Card) */}
-      <div className="glass-strong overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-ice-400/[0.12] via-night-900/85 to-night-950 shadow-2xl">
+      <div className="glass-strong min-w-0 overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-ice-400/[0.12] via-night-900/85 to-night-950 shadow-2xl">
         {/* Bilet Başlığı */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-dashed border-white/20 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-dashed border-white/20 px-4 py-4 sm:px-6">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-wider text-ice-300">
               Rəqəmsal bilet / {isReservation ? 'Onlayn sifariş' : 'Kassa (POS) bileti'}
@@ -541,7 +541,7 @@ function ScannedTicket({ result, mode = 'turnstile', canHandover, busy, onHandov
         </div>
 
         {/* Biletin Şəkli: QR Kod + Əsas Göstəricilər (Neçə nəfərlik, Konki razmerləri, Müddət) */}
-        <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start">
+        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-start sm:gap-6 sm:p-6">
           <div className="flex shrink-0 flex-col items-center self-center rounded-xl border border-white/15 bg-white p-4 text-night-950 shadow-md sm:self-start">
             <QrCode value={ticketCode} className="h-32 w-32" />
             <span className="mt-2 font-mono text-[11px] font-bold tracking-wider text-night-900">
@@ -616,7 +616,7 @@ function ScannedTicket({ result, mode = 'turnstile', canHandover, busy, onHandov
         </div>
 
         {/* İştirakçılar və konki razmerləri siyahısı */}
-        <div className="px-6 pb-6">
+        <div className="px-4 pb-4 sm:px-6 sm:pb-6">
           <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-ice-200">

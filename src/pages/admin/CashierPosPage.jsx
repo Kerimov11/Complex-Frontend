@@ -203,7 +203,7 @@ export default function CashierPosPage() {
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-white outline-none focus:border-ice-300/50"
+            className="rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
           />
         }
       />
@@ -233,7 +233,7 @@ export default function CashierPosPage() {
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_1.15fr]">
-        <form onSubmit={submitSale} className="glass rounded-xl p-5">
+        <form onSubmit={submitSale} className="glass min-w-0 rounded-xl p-4 sm:p-5">
           <h3 className="font-display text-lg font-bold text-white">Yeni satış</h3>
           <div className="mt-4 space-y-4">
             <label className="block">
@@ -250,7 +250,7 @@ export default function CashierPosPage() {
                   }
                 }}
                 placeholder="+994 (__) ___-__-__"
-                className={`w-full rounded-xl border bg-night-900/60 px-3 py-2.5 text-sm text-white outline-none placeholder:text-frost/30 transition-colors ${
+                className={`w-full rounded-xl border bg-night-900/60 px-3 py-2.5 text-base text-white outline-none placeholder:text-frost/30 transition-colors sm:text-sm ${
                   fieldErrors.phone
                     ? 'border-red-500/80 focus:border-red-400'
                     : 'border-white/10 focus:border-ice-300/50'
@@ -273,7 +273,7 @@ export default function CashierPosPage() {
                   value={quantity}
                   onChange={(event) => handleQuantityChange(event.target.value)}
                   onBlur={handleQuantityBlur}
-                  className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2.5 text-sm text-white outline-none focus:border-ice-300/50"
+                  className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2.5 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
                 />
               </label>
               <label className="block">
@@ -283,7 +283,7 @@ export default function CashierPosPage() {
                 <select
                   value={duration}
                   onChange={(event) => setDuration(Number(event.target.value))}
-                  className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2.5 text-sm text-white outline-none focus:border-ice-300/50"
+                  className="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2.5 text-base text-white outline-none focus:border-ice-300/50 sm:text-sm"
                 >
                   <option value={30}>30 dəqiqə</option>
                   <option value={60}>60 dəqiqə</option>
@@ -338,7 +338,7 @@ export default function CashierPosPage() {
                           }
                         }}
                         placeholder={activeQuantity > 1 ? `${index + 1}-ci qonaq: Ad, Soyad` : 'Ad, Soyad'}
-                        className={`w-full rounded-xl border bg-night-900/60 px-3 py-2.5 text-sm text-white outline-none placeholder:text-frost/30 transition-colors ${
+                        className={`w-full rounded-xl border bg-night-900/60 px-3 py-2.5 text-base text-white outline-none placeholder:text-frost/30 transition-colors sm:text-sm ${
                           hasErr
                             ? 'border-red-500/80 focus:border-red-400'
                             : 'border-white/10 focus:border-ice-300/50'
@@ -365,12 +365,12 @@ export default function CashierPosPage() {
           </div>
         </form>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {receipt && (
-            <div className="glass-strong rounded-xl p-5">
-              <div className="flex items-center justify-between gap-3">
+            <div className="glass-strong rounded-xl p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-bold text-white">Satış qəbzi</h3>
-                <span className="chip chip-ice">{receipt.saleReference}</span>
+                <span className="chip chip-ice break-all">{receipt.saleReference}</span>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-lg bg-white/[0.04] p-3">

@@ -3,7 +3,7 @@ import LiveStream from '../components/live/LiveStream'
 
 export default function LivePage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-32 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pt-32">
       <SectionTitle
         eyebrow="Canlı yayım"
         title="Buz Arenası - indiki an"

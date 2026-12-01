@@ -209,7 +209,7 @@ export default function RulesPage() {
             : 'Təsdiqlər bu brauzerdə saxlanılır.')
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-32 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pt-32">
       <SectionTitle
         eyebrow="Qaydalar"
         title="İstifadə şərtləri, qaydalar və qadağalar"

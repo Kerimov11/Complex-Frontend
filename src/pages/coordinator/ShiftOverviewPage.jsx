@@ -126,12 +126,12 @@ export default function ShiftOverviewPage() {
         title="Günün smenləri və stansiyalar"
         description="Admin, koordinator və kassir üçün vahid mənzərə: hər smen üzrə könüllü sayı, stansiya bölgüsü və canlı smen statusu."
         actions={
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <ShiftDateFilter value={date} onChange={setDate} label="Smen tarixi" />
             <button
               type="button"
               onClick={() => load()}
-              className="btn-ghost !px-4 !py-2 text-xs"
+              className="btn-ghost px-4 py-2 text-xs"
             >
               Yenilə
             </button>
@@ -277,7 +277,7 @@ export default function ShiftOverviewPage() {
                             value=""
                             onChange={(event) => move(shift, event.target.value)}
                             disabled={busyKey === shift.id}
-                            className="flex-1 rounded-xl border border-white/10 bg-night-900/70 px-2.5 py-2 text-xs font-semibold text-frost/75 outline-none focus:border-ice-300/50 disabled:opacity-40 sm:flex-initial sm:px-3"
+                            className="flex-1 rounded-xl border border-white/10 bg-night-900/70 px-2.5 py-2 text-base font-semibold text-frost/75 outline-none focus:border-ice-300/50 disabled:opacity-40 sm:flex-initial sm:px-3 sm:text-xs"
                             title="Könüllünü başqa smen vaxtına keçir"
                           >
                             <option value="">Başqa smenə keçir</option>

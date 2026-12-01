@@ -16,8 +16,9 @@ html {
 
 body {
   @apply bg-night-950 text-frost font-sans antialiased;
-  overflow-x: hidden;
-  min-height: 100vh;
+  overflow-x: clip;
+  min-height: 100svh;
+  min-height: 100dvh;
 }
 
 ::selection {
@@ -74,8 +75,16 @@ body {
     @apply transition-colors duration-150 hover:border-ice-300/40;
   }
   .input-ice {
-    @apply rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-sm font-medium text-white placeholder-frost/35 outline-none transition-colors focus:border-ice-300/70 focus:bg-night-900;
+    @apply rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-base font-medium text-white placeholder-frost/35 outline-none transition-colors focus:border-ice-300/70 focus:bg-night-900 sm:text-sm;
     color-scheme: dark;
+  }
+}
+
+@media (max-width: 639px) {
+  #root input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  #root select,
+  #root textarea {
+    font-size: 16px;
   }
 }
 

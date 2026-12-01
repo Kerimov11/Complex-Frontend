@@ -1085,7 +1085,7 @@ export default function BookingWizard({ onTicketChange }) {
 
   return (
     <div>
-      <div className="mx-auto mb-10 flex max-w-2xl items-center justify-center gap-8">
+      <div className="mx-auto mb-8 flex max-w-2xl items-center justify-center gap-4 sm:mb-10 sm:gap-8">
         <Step num={1} title="İştirakçılar" />
         <div
           className={`h-px flex-1 ${step >= 2 ? 'bg-ice-300' : 'bg-white/15'}`}
@@ -1095,7 +1095,7 @@ export default function BookingWizard({ onTicketChange }) {
 
       {step === 1 && (
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_340px]">
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             {notice && (
               <div className="flex items-start gap-3 rounded-lg border border-ice-300/40 bg-ice-400/12 p-4">
                 <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ice-400/20 text-ice-100">
@@ -1314,14 +1314,14 @@ export default function BookingWizard({ onTicketChange }) {
                 {people.map((p, i) => (
                   <div
                     key={i}
-                    className="grid grid-cols-[minmax(0,1fr)_52px_76px] items-end gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] p-2 sm:grid-cols-[auto_1fr_110px_130px] sm:gap-3 sm:p-4"
+                    className="grid grid-cols-2 items-end gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:grid-cols-[auto_1fr_110px_130px] sm:gap-3 sm:p-4"
                   >
                     <span className="hidden h-9 w-9 self-center place-items-center rounded-xl bg-ice-400/15 font-display text-sm font-bold text-ice-200 sm:grid">
                       {i + 1}
                     </span>
-                    <div className="min-w-0">
+                    <div className="col-span-2 min-w-0 sm:col-span-1">
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-frost/40">
-                        <span className="sm:hidden">{i + 1}. Ad Soyad</span>
+                        <span className="sm:hidden">{i + 1}. Ad və soyad</span>
                         <span className="hidden sm:inline">Ad və soyad</span>
                       </p>
                       <input
@@ -1329,10 +1329,10 @@ export default function BookingWizard({ onTicketChange }) {
                         value={p.name}
                         onChange={(e) => setPerson(i, { name: e.target.value })}
                         placeholder="Ad və soyad yazın"
-                        className="w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-sm text-white placeholder-frost/30 outline-none focus:border-ice-300/60 sm:px-3.5"
+                        className="w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-base text-white placeholder-frost/30 outline-none focus:border-ice-300/60 sm:px-3.5 sm:text-sm"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-frost/40">
                         Yaş*
                       </p>
@@ -1351,19 +1351,19 @@ export default function BookingWizard({ onTicketChange }) {
                           setPerson(i, { age: digitsOnly })
                         }}
                         placeholder="4+"
-                        className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2.5 text-xs text-white placeholder-frost/30 outline-none focus:border-ice-300/60 sm:px-3 sm:text-sm"
+                        className="w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-base text-white placeholder-frost/30 outline-none focus:border-ice-300/60 sm:text-sm"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-frost/40">
-                        <span className="sm:hidden">Ölçü*</span>
+                        <span className="sm:hidden">Konki razmeri*</span>
                         <span className="hidden sm:inline">Konki razmeri*</span>
                       </p>
                       <select
                         value={p.skateSize}
                         onChange={(e) => setPerson(i, { skateSize: e.target.value })}
                         disabled={!skatesReady}
-                        className={`w-full appearance-none rounded-xl border px-2 py-2.5 text-xs outline-none transition-colors sm:px-3 sm:text-sm ${
+                        className={`w-full min-w-0 appearance-none rounded-xl border px-3 py-2.5 text-base outline-none transition-colors sm:text-sm ${
                           !skatesReady
                             ? 'cursor-not-allowed border-white/10 bg-white/[0.03] text-frost/35'
                             : p.skateSize
@@ -1448,7 +1448,7 @@ export default function BookingWizard({ onTicketChange }) {
               </div>
             </div>
 
-            <div className="glass rounded-xl p-6 sm:p-8">
+            <div className="glass rounded-xl p-4 sm:p-8">
               <p className="font-display font-bold text-white">
                 Endirimlər avtomatik tətbiq olunur
               </p>
@@ -1550,7 +1550,7 @@ export default function BookingWizard({ onTicketChange }) {
                         <select
                           value={effectiveShaheedCount}
                           onChange={(e) => setShaheedCount(Number(e.target.value))}
-                          className="rounded-xl border border-white/15 bg-night-900 px-3 py-1.5 text-sm font-bold text-white outline-none"
+                          className="rounded-xl border border-white/15 bg-night-900 px-3 py-1.5 text-base font-bold text-white outline-none sm:text-sm"
                         >
                           {Array.from({ length: people.length }, (_, idx) => idx + 1).map((n) => (
                             <option key={n} value={n} className="bg-night-900 text-white">
@@ -1627,7 +1627,7 @@ export default function BookingWizard({ onTicketChange }) {
                         value={qaziFullName}
                         onChange={(e) => setQaziFullName(e.target.value)}
                         placeholder="Məs: Elvin Məmmədov"
-                        className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-sm text-white placeholder-frost/30 outline-none focus:border-ice-300/60"
+                        className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-base text-white placeholder-frost/30 outline-none focus:border-ice-300/60 sm:text-sm"
                       />
                     </div>
                     <div>
@@ -1637,7 +1637,7 @@ export default function BookingWizard({ onTicketChange }) {
                       <select
                         value={qaziVisits}
                         onChange={(e) => setQaziVisits(e.target.value)}
-                        className="w-full rounded-xl border border-white/15 bg-night-900/80 px-3 py-2.5 text-sm text-white outline-none"
+                        className="w-full rounded-xl border border-white/15 bg-night-900/80 px-3 py-2.5 text-base text-white outline-none sm:text-sm"
                       >
                         <option value="0" className="text-white bg-night-900">
                           İlk giriş (pulsuz)
@@ -1675,7 +1675,7 @@ export default function BookingWizard({ onTicketChange }) {
                         <select
                           value={effectiveStudentCount}
                           onChange={(e) => setStudentCount(Number(e.target.value))}
-                          className="rounded-xl border border-white/15 bg-night-900 px-3 py-1.5 text-sm font-bold text-white outline-none"
+                          className="rounded-xl border border-white/15 bg-night-900 px-3 py-1.5 text-base font-bold text-white outline-none sm:text-sm"
                         >
                           {Array.from({ length: people.length }, (_, idx) => idx + 1).map((n) => (
                             <option key={n} value={n} className="text-white bg-night-900">
@@ -1772,8 +1772,8 @@ export default function BookingWizard({ onTicketChange }) {
             </div>
           </div>
 
-          <div className="h-fit lg:sticky lg:top-24">
-            <div className="glass-strong rounded-xl p-6">
+          <div className="h-fit min-w-0 lg:sticky lg:top-24">
+            <div className="glass-strong rounded-xl p-4 sm:p-6">
               <p className="font-display text-sm font-bold uppercase tracking-wider text-ice-200">
                 Sifariş yekunu
               </p>
@@ -1895,7 +1895,7 @@ export default function BookingWizard({ onTicketChange }) {
                   Boolean(skatesError) ||
                   skatesSorted.length === 0
                 }
-                className={`btn-primary mt-3 w-full whitespace-nowrap ${
+                className={`btn-primary mt-3 w-full text-center sm:whitespace-nowrap ${
                   submitting ||
                   quoteLoading ||
                   skatesLoading ||
@@ -1972,7 +1972,7 @@ export default function BookingWizard({ onTicketChange }) {
                           min="1900-01-01"
                           max={new Date().toISOString().slice(0, 10)}
                           onChange={(e) => setBookingDob(e.target.value)}
-                          className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-sm text-white outline-none transition-colors focus:border-ice-300/60 [color-scheme:dark]"
+                          className="w-full rounded-xl border border-white/15 bg-night-900/80 px-4 py-2.5 text-base text-white outline-none transition-colors focus:border-ice-300/60 [color-scheme:dark] sm:text-sm"
                         />
                       </div>
                     )}

@@ -21,7 +21,7 @@ export default function PricingSection({ detailed = false }) {
   return (
     <div className="space-y-8">
       <div className="glass overflow-hidden rounded-xl">
-        <div className="border-b border-white/10 bg-white/[0.04] px-6 py-4">
+        <div className="border-b border-white/10 bg-white/[0.04] px-4 py-4 sm:px-6">
           <p className="font-display font-bold text-white">
             Standart qiymətlər
           </p>
@@ -30,14 +30,14 @@ export default function PricingSection({ detailed = false }) {
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-ice-200">
-                <th className="px-6 py-4 font-semibold">Müddət</th>
-                <th className="px-6 py-4 font-semibold">Həftəiçi</th>
-                <th className="px-6 py-4 font-semibold">
+              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-ice-200 sm:text-xs">
+                <th className="px-3 py-3 font-semibold sm:px-6 sm:py-4">Müddət</th>
+                <th className="px-3 py-3 font-semibold sm:px-6 sm:py-4">Həftəiçi</th>
+                <th className="px-3 py-3 font-semibold sm:px-6 sm:py-4">
                   Həftəsonu
-                  <span className="ml-2 normal-case text-frost/45">
+                  <span className="block text-[10px] normal-case text-frost/45 sm:ml-2 sm:inline sm:text-xs">
                     (şənbə, bazar)
                   </span>
                 </th>
@@ -45,30 +45,30 @@ export default function PricingSection({ detailed = false }) {
             </thead>
             <tbody>
               <tr className="border-b border-white/5">
-                <td className="px-6 py-4 font-medium text-frost">1 saat</td>
-                <td className="px-6 py-4">
-                  <span className="font-display text-lg font-bold text-white">
+                <td className="px-3 py-3 font-medium text-frost sm:px-6 sm:py-4">1 saat</td>
+                <td className="px-3 py-3 sm:px-6 sm:py-4">
+                  <span className="font-display text-base font-bold text-white sm:text-lg">
                     {PRICING.standard.weekday.hour}
                   </span>{' '}
                   <span className="text-xs text-ice-200">AZN</span>
                 </td>
-                <td className="px-6 py-4">
-                  <span className="font-display text-lg font-bold text-white">
+                <td className="px-3 py-3 sm:px-6 sm:py-4">
+                  <span className="font-display text-base font-bold text-white sm:text-lg">
                     {PRICING.standard.weekend.hour}
                   </span>{' '}
                   <span className="text-xs text-ice-200">AZN</span>
                 </td>
               </tr>
               <tr>
-                <td className="px-6 py-4 font-medium text-frost">Yarım saat</td>
-                <td className="px-6 py-4">
-                  <span className="font-display text-lg font-bold text-white">
+                <td className="px-3 py-3 font-medium text-frost sm:px-6 sm:py-4">Yarım saat</td>
+                <td className="px-3 py-3 sm:px-6 sm:py-4">
+                  <span className="font-display text-base font-bold text-white sm:text-lg">
                     {PRICING.standard.weekday.half}
                   </span>{' '}
                   <span className="text-xs text-ice-200">AZN</span>
                 </td>
-                <td className="px-6 py-4">
-                  <span className="font-display text-lg font-bold text-white">
+                <td className="px-3 py-3 sm:px-6 sm:py-4">
+                  <span className="font-display text-base font-bold text-white sm:text-lg">
                     {PRICING.standard.weekend.half}
                   </span>{' '}
                   <span className="text-xs text-ice-200">AZN</span>
@@ -81,11 +81,11 @@ export default function PricingSection({ detailed = false }) {
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="glass card-hover flex flex-col rounded-lg p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-display font-bold text-white">
               Aylıq abunəlik
             </p>
-            <span className="chip chip-ice uppercase">12 giriş</span>
+            <span className="chip chip-ice shrink-0 uppercase">12 giriş</span>
           </div>
           <p className="mt-3 font-display text-3xl font-bold text-gradient-ice">
             {`${m1.price} AZN`}
@@ -95,11 +95,11 @@ export default function PricingSection({ detailed = false }) {
           </p>
         </div>
         <div className="glass card-hover flex flex-col rounded-lg p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-display font-bold text-white">
               Aylıq abunəlik - öz konkisi
             </p>
-            <span className="chip chip-ice uppercase">12 giriş</span>
+            <span className="chip chip-ice shrink-0 uppercase">12 giriş</span>
           </div>
           <p className="mt-3 font-display text-3xl font-bold text-gradient-ice">
             {`${m2.price} AZN`}

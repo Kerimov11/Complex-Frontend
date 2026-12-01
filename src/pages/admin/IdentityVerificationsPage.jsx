@@ -273,7 +273,7 @@ export default function IdentityVerificationsPage() {
                   onChange={(e) => {
                     if (e.target.value) setSelectedDate(e.target.value)
                   }}
-                  className="bg-transparent text-xs font-bold text-white outline-none [color-scheme:dark]"
+                  className="bg-transparent text-base font-bold text-white outline-none [color-scheme:dark] sm:text-xs"
                 />
               </div>
             </>
@@ -284,7 +284,7 @@ export default function IdentityVerificationsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Bilet kodu, ad, istifadəçi, tel..."
-            className="w-full rounded-xl border border-white/10 bg-night-900/80 px-3 py-1.5 text-xs text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-56"
+            className="w-full rounded-xl border border-white/10 bg-night-900/80 px-3 py-1.5 text-base text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-56 sm:text-xs"
           />
 
           <button
@@ -364,10 +364,10 @@ export default function IdentityVerificationsPage() {
               return (
                 <article
                   key={itemKey}
-                  className="glass-strong flex flex-col gap-4 rounded-xl border border-white/15 p-5"
+                  className="glass-strong flex min-w-0 flex-col gap-4 rounded-xl border border-white/15 p-4 sm:p-5"
                 >
                   <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-mono text-base font-bold text-white">
                           {t.ticketCode}
@@ -586,9 +586,9 @@ export default function IdentityVerificationsPage() {
                         }))
                       }
                       placeholder="Rədd səbəbi (istəyə bağlı, məs: sənəd uyğun deyil)"
-                      className="w-full rounded-lg border border-white/15 bg-night-900/80 px-3 py-2 text-xs text-white placeholder-frost/35 outline-none focus:border-ice-300/50"
+                      className="w-full rounded-lg border border-white/15 bg-night-900/80 px-3 py-2 text-base text-white placeholder-frost/35 outline-none focus:border-ice-300/50 sm:text-xs"
                     />
-                    <div className="flex gap-2.5">
+                    <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:gap-2.5">
                       <button
                         type="button"
                         disabled={busyId === itemKey}
@@ -615,7 +615,7 @@ export default function IdentityVerificationsPage() {
             return (
               <article
                 key={itemKey}
-                className="glass-strong flex flex-col gap-4 rounded-xl border border-white/15 p-5"
+                className="glass-strong flex min-w-0 flex-col gap-4 rounded-xl border border-white/15 p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
                   <div>
@@ -705,9 +705,9 @@ export default function IdentityVerificationsPage() {
                       }))
                     }
                     placeholder="Rədd səbəbi (istəyə bağlı, məs: şəkil bulanıqdır)"
-                    className="w-full rounded-lg border border-white/15 bg-night-900/80 px-3 py-2 text-xs text-white placeholder-frost/35 outline-none focus:border-ice-300/50"
+                    className="w-full rounded-lg border border-white/15 bg-night-900/80 px-3 py-2 text-base text-white placeholder-frost/35 outline-none focus:border-ice-300/50 sm:text-xs"
                   />
-                  <div className="flex gap-2.5">
+                  <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:gap-2.5">
                     <button
                       type="button"
                       disabled={busyId === itemKey}
