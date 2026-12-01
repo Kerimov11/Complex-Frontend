@@ -4,6 +4,7 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import { formatDate, formatDateTime } from '../../components/admin/formatters'
 import { identityReviewApi } from '../../services/api/identityReviewApi'
 import { formatDateAZ } from '../../utils/datetime'
+import { useRealtimeEvents } from '../../utils/realtime'
 
 const FILTERS = [
   { key: 'PENDING_REVIEW', label: 'Təsdiq gözləyənlər' },
@@ -68,6 +69,8 @@ export default function IdentityVerificationsPage() {
   const yesterdayStr = useMemo(() => getYesterdayString(), [])
   const [filter, setFilter] = useState('PENDING_REVIEW')
   const [selectedDate, setSelectedDate] = useState(() => getTodayString())
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState(null)
@@ -79,11 +82,39 @@ export default function IdentityVerificationsPage() {
   const showDateFilter = filter !== 'PENDING_REVIEW'
 
   const filteredItems = useMemo(() => {
-    if (!showDateFilter || !selectedDate || selectedDate === 'ALL_DATES') {
-      return items
+    let base = items
+    if (showDateFilter && selectedDate && selectedDate !== 'ALL_DATES') {
+      base = base.filter((item) => getItemDateISO(item) === selectedDate)
     }
-    return items.filter((item) => getItemDateISO(item) === selectedDate)
-  }, [items, showDateFilter, selectedDate])
+    const q = search.trim().toLowerCase()
+    if (!q) return base
+    return base.filter((item) => {
+      const hay = [
+        item.ticketCode,
+        item.ticket?.ticketCode,
+        item.fullName,
+        item.username,
+        item.phoneNumber,
+        item.identityDocumentNumber,
+        ...(Array.isArray(item.participantNames) ? item.participantNames : []),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return hay.includes(q)
+    })
+  }, [items, showDateFilter, selectedDate, search])
+
+  useEffect(() => {
+    setPage(1)
+  }, [filter, selectedDate, search])
+
+  const PAGE_SIZE = 8
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE))
+  const pagedItems = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return filteredItems.slice(start, start + PAGE_SIZE)
+  }, [filteredItems, page])
 
   const selectedDateLabel = useMemo(() => {
     if (!selectedDate || selectedDate === 'ALL_DATES') return 'Bütün tarixlər'
@@ -93,16 +124,20 @@ export default function IdentityVerificationsPage() {
   }, [selectedDate, todayStr, yesterdayStr])
 
   const load = useCallback(
-    async (statusKey = filter) => {
-      setLoading(true)
-      setError('')
+    async (statusKey = filter, silent = false) => {
+      if (!silent) {
+        setLoading(true)
+        setError('')
+      }
       try {
         const data = await identityReviewApi.list(statusKey)
         setItems(Array.isArray(data) ? data : [])
       } catch (err) {
-        setError(err?.message || 'Müraciətlər yüklənə bilmədi.')
+        if (!silent) {
+          setError(err?.message || 'Müraciətlər yüklənə bilmədi.')
+        }
       } finally {
-        setLoading(false)
+        if (!silent) setLoading(false)
       }
     },
     [filter]
@@ -111,6 +146,10 @@ export default function IdentityVerificationsPage() {
   useEffect(() => {
     load(filter)
   }, [filter, load])
+
+  useRealtimeEvents(['TICKET_PURCHASED', 'TICKET_REVIEWED'], () => {
+    load(filter, true)
+  })
 
   async function handleApprove(item) {
     const isTicket = item.itemType === 'TICKET'
@@ -240,6 +279,14 @@ export default function IdentityVerificationsPage() {
             </>
           )}
 
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Bilet kodu, ad, istifadəçi, tel..."
+            className="w-full rounded-xl border border-white/10 bg-night-900/80 px-3 py-1.5 text-xs text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-56"
+          />
+
           <button
             type="button"
             onClick={() => load(filter)}
@@ -301,8 +348,9 @@ export default function IdentityVerificationsPage() {
           )}
         </div>
       ) : (
+        <>
         <div className="grid gap-5 lg:grid-cols-2">
-          {filteredItems.map((item) => {
+          {pagedItems.map((item) => {
             const isTicket = item.itemType === 'TICKET'
             const itemKey = isTicket ? `ticket-${item.ticketCode}` : `user-${item.userId}`
             const statusKey = item.reviewStatus || item.identityReviewStatus || 'PENDING_REVIEW'
@@ -682,6 +730,34 @@ export default function IdentityVerificationsPage() {
             )
           })}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-frost/70">
+            <span>
+              Cəmi <b className="text-white">{filteredItems.length}</b> müraciət · Səhifə{' '}
+              <b className="text-white">{page}</b> / {totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+              >
+                ← Əvvəlki
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+              >
+                Növbəti →
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       )}
 
       {zoomPhoto && (

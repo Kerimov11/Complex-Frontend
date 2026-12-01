@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import AdminNotice from '../../components/admin/AdminNotice'
 import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import { formatDate, formatNumber } from '../../components/admin/formatters'
 import { verificationApi } from '../../services/api/verificationApi'
+import { playAlertSound, useRealtimeEvents } from '../../utils/realtime'
 
 function clockTime(value) {
   if (!value) return '—'
@@ -65,10 +66,35 @@ function summarizeGuestList(items = []) {
 }
 
 export default function ActiveGuestsPage() {
-  const [data, setData] = useState({ activeTickets: [], onIce: [] })
+  const [data, setData] = useState({
+    activeTickets: [],
+    onIce: [],
+    overdueGuests: [],
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatedAt, setUpdatedAt] = useState(null)
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('ha_overdue_sound') !== '0'
+    } catch {
+      return true
+    }
+  })
+  const seenOverdueRef = useRef(new Set())
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('ha_overdue_sound', next ? '1' : '0')
+      } catch {
+        // ignore
+      }
+      if (next) playAlertSound('info')
+      return next
+    })
+  }
 
   const load = useCallback(async (silent = false) => {
     if (!silent) {
@@ -77,11 +103,15 @@ export default function ActiveGuestsPage() {
     }
     try {
       const result = await verificationApi.active()
+      const nextOverdue = Array.isArray(result?.overdueGuests)
+        ? result.overdueGuests
+        : []
       setData({
         activeTickets: Array.isArray(result?.activeTickets)
           ? result.activeTickets
           : [],
         onIce: Array.isArray(result?.onIce) ? result.onIce : [],
+        overdueGuests: nextOverdue,
       })
       setError('')
       setUpdatedAt(new Date())
@@ -100,11 +130,38 @@ export default function ActiveGuestsPage() {
     return () => clearInterval(timer)
   }, [load])
 
+  useRealtimeEvents(
+    ['TURNSTILE_CHECKIN', 'CASHIER_SCAN', 'SKATE_RETURNED', 'SKATE_HANDED_OUT'],
+    () => {
+      load(true)
+    }
+  )
+
+  useEffect(() => {
+    const currentCodes = new Set(
+      data.overdueGuests
+        .map((item) => item.ticketCode || item.code)
+        .filter(Boolean)
+    )
+    let hasNewOverdue = false
+    currentCodes.forEach((code) => {
+      if (!seenOverdueRef.current.has(code)) {
+        hasNewOverdue = true
+      }
+    })
+    seenOverdueRef.current = currentCodes
+    if (hasNewOverdue && soundEnabled) {
+      playAlertSound('warning')
+    }
+  }, [data.overdueGuests, soundEnabled])
+
   const activeTickets = data.activeTickets
   const onIce = data.onIce
+  const overdueGuests = data.overdueGuests
 
   const activeSummary = summarizeGuestList(activeTickets)
   const onIceSummary = summarizeGuestList(onIce)
+  const overdueSummary = summarizeGuestList(overdueGuests)
 
   const shortest = onIce.length
     ? Math.min(...onIce.map((item) => Number(item.minutesRemaining) || 0))
@@ -116,13 +173,26 @@ export default function ActiveGuestsPage() {
       title="Buzdakı müştərilər"
       description="Kassada təsdiqlənən biletlər əvvəlcə “Aktiv bilet” sayına düşür. Müştəri Turniketdə QR oxudub təsdiq aldıqda isə “Aktiv bilet” sayından azalır və “Buzdakı müştəri sayı”na əlavə olunur."
       actions={
-        <button
-          type="button"
-          onClick={() => load()}
-          className="btn-ghost !px-5 !py-2.5 text-sm"
-        >
-          Yenilə
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleSound}
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-colors ${
+              soundEnabled
+                ? 'border-emerald-300/35 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/25'
+                : 'border-white/15 bg-white/[0.04] text-frost/60 hover:text-white'
+            }`}
+          >
+            {soundEnabled ? '🔔 Səsli xəbərdarlıq: Aktiv' : '🔕 Səssiz rejim'}
+          </button>
+          <button
+            type="button"
+            onClick={() => load()}
+            className="btn-ghost !px-5 !py-2.5 text-sm"
+          >
+            Yenilə
+          </button>
+        </div>
       }
     />
   )
@@ -231,6 +301,79 @@ export default function ActiveGuestsPage() {
             second: '2-digit',
           })}
         </p>
+      )}
+
+      {/* Vaxtı bitmiş, lakin konkini hələ təhvil verməyən müştərilər (Qırmızı vizual + səsli siqnal) */}
+      {overdueGuests.length > 0 && (
+        <section className="mt-4 overflow-hidden rounded-xl border-2 border-red-400/50 bg-red-500/[0.09] shadow-lg shadow-red-500/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-400/30 bg-red-500/20 px-5 py-3.5">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 animate-pulse items-center justify-center rounded-lg bg-red-500/30 text-base">
+                ⚠️
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-red-100">
+                  Vaxtı bitmiş müştərilər — Konki hələ təhvil verilməyib!
+                </h2>
+                <p className="mt-0.5 text-xs text-red-100/80">
+                  Bu müştərilərin sürüş vaxtı başa çatıb, lakin konkiləri anbara qaytarılmayıb. Zəhmət olmasa buzdan çıxışı və konki təhvilini yoxlayın.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-red-500/25 px-3 py-1 text-xs font-bold text-red-100">
+                {overdueSummary.breakdownText}
+              </span>
+              <span className="rounded-md border border-red-300/40 bg-red-500/35 px-3 py-1 text-xs font-bold text-white">
+                Gecikən: {formatNumber(overdueSummary.totalPeople)} nəfər
+              </span>
+            </div>
+          </div>
+
+          <div className="divide-y divide-red-300/15">
+            {overdueGuests.map((guest, gIdx) => {
+              const count = Number(guest.participantCount) || 1
+              const isGroup = count > 1
+              const participants = Array.isArray(guest.participants)
+                ? guest.participants
+                : []
+              const sizes = Array.isArray(guest.skateSizes) ? guest.skateSizes : []
+              const fullName =
+                guest.ownerName ||
+                guest.customerName ||
+                participants[0]?.name ||
+                'Naməlum müştəri'
+              return (
+                <div
+                  key={`overdue-${guest.ticketCode || guest.code}-${gIdx}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-red-500/30 px-2.5 py-0.5 text-xs font-bold text-red-100">
+                        {isGroup ? `Qrup (${count} nəfər)` : 'Fərdi (1 nəfər)'}
+                      </span>
+                      <span className="font-display text-sm font-bold text-white">
+                        {fullName}
+                      </span>
+                      <span className="font-mono text-xs text-red-200/80">
+                        · {guest.ticketCode || guest.code}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-red-100/80">
+                      Buza giriş: <b className="font-mono">{clockTime(guest.checkedInAt)}</b> · Çıxmalı idi:{' '}
+                      <b className="font-mono text-white">{clockTime(guest.endsAt)}</b>
+                      {sizes.length > 0 ? ` · Konki: ${sizes.join(', ')} ölçü` : ''}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center rounded-lg border border-red-300/50 bg-red-500/30 px-3.5 py-1.5 font-display text-sm font-bold text-white">
+                    +{guest.overdueMinutes || 1} dəq gecikir
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </section>
       )}
 
       {/* Kassada təsdiqlənmiş, Turniket gözləyən Aktiv biletlər (varsa göstərilir) */}

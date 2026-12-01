@@ -70,7 +70,7 @@ export default function HeaderBar({
             </NavLink>
           ))}
 
-          {!isAuthenticated && <LanguageSwitcher className="ml-2" />}
+          {!isStaff && <LanguageSwitcher className="ml-2" />}
 
           {isAuthenticated ? (
             <div className="ml-1.5 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
@@ -151,7 +151,7 @@ export default function HeaderBar({
               </NavLink>
             ))}
 
-            {!isAuthenticated && (
+            {!isStaff && (
               <div className="my-2 px-2">
                 <LanguageSwitcher full />
               </div>

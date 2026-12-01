@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QrCode from '../../components/booking/QrCode'
 import SectionTitle from '../../components/SectionTitle'
 import { api } from '../../api/client'
 import { formatDateAZ, pad, secondsToClock } from '../../utils/datetime'
 import { skateReservationCheck } from '../../utils/schedule'
+import { useRealtimeEvents } from '../../utils/realtime'
+import { downloadTicketImage, printTicketPdf, shareTicket } from '../../utils/ticketExport'
 
 const STATUS_STYLE = {
   ACTIVE: 'border-emerald-300/30 bg-emerald-400/10 text-emerald-100',
@@ -70,8 +72,11 @@ export default function MyTicketsPage() {
   const [busyCode, setBusyCode] = useState(null)
   const [returningCode, setReturningCode] = useState(null)
   const [filter, setFilter] = useState('active')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [page, setPage] = useState(1)
   const [now, setNow] = useState(() => Date.now())
   const [fetchedAt, setFetchedAt] = useState(() => Date.now())
+  const qrRefs = useRef({})
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true)
@@ -133,24 +138,55 @@ export default function MyTicketsPage() {
     return () => clearTimeout(timer)
   }, [now, fetchedAt, tickets, hasActiveTimer, load])
 
+  useRealtimeEvents(
+    [
+      'TICKET_REVIEWED',
+      'RESERVATION_ACTIVATED',
+      'SKATE_READY',
+      'SKATE_HANDED_OUT',
+      'TURNSTILE_CHECKIN',
+      'SKATE_RETURNED',
+    ],
+    () => {
+      load(true)
+    }
+  )
+
   const shown = useMemo(() => {
     // Yalnız ödənişi təsdiq olunmuş biletlər göstərilir (ödənişi tamamlanmamış PENDING biletlər düşmür)
     const paidTickets = tickets.filter((ticket) => ticket.status !== 'PENDING')
-    if (filter === 'all') return paidTickets
+    let base = paidTickets
     if (filter === 'past') {
-      return paidTickets.filter((ticket) =>
+      base = paidTickets.filter((ticket) =>
         ['USED', 'EXPIRED', 'CANCELLED'].includes(ticket.status)
       )
+    } else if (filter === 'active') {
+      base = paidTickets.filter(
+        (ticket) =>
+          ticket.status === 'ACTIVE' ||
+          (ticket.checkedInAt &&
+            (ticket.skateStockDeducted || ticket.skateHandedOut) &&
+            !ticket.skateReturned)
+      )
     }
-    // Aktiv biletlər: hələ istifadə olunmamış və ya buza daxil olub hələ konki təhvil verməmiş biletlər
-    return paidTickets.filter(
-      (ticket) =>
-        ticket.status === 'ACTIVE' ||
-        (ticket.checkedInAt &&
-          (ticket.skateStockDeducted || ticket.skateHandedOut) &&
-          !ticket.skateReturned)
-    )
-  }, [tickets, filter])
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return base
+    return base.filter((t) => {
+      const hay = `${t.ticketCode || ''} ${t.sessionDate || ''} ${(t.skateSizes || []).join(' ')} ${t.statusLabel || ''}`.toLowerCase()
+      return hay.includes(q)
+    })
+  }, [tickets, filter, searchQuery])
+
+  useEffect(() => {
+    setPage(1)
+  }, [filter, searchQuery])
+
+  const PAGE_SIZE = 8
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
+  const pagedTickets = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return shown.slice(start, start + PAGE_SIZE)
+  }, [shown, page])
 
   async function handleReturnSkates(ticket) {
     if (returningCode) return
@@ -249,7 +285,14 @@ export default function MyTicketsPage() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Bilet kodu, tarix və ya razmer..."
+            className="w-full rounded-xl border border-white/15 bg-night-900/70 px-3.5 py-2 text-xs text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-60"
+          />
           <button type="button" onClick={() => load()} className="btn-ghost !py-2.5">
             Yenilə
           </button>
@@ -287,8 +330,9 @@ export default function MyTicketsPage() {
           </Link>
         </div>
       ) : (
+        <>
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          {shown.map((ticket) => {
+          {pagedTickets.map((ticket) => {
             const secondsLeft = ticketSecondsLeft(ticket, now, fetchedAt)
             const activeTimer = Boolean(ticket.reservationActive) && secondsLeft > 0
             const attemptsLeft =
@@ -298,6 +342,8 @@ export default function MyTicketsPage() {
             const statusStyle = STATUS_STYLE[ticket.status] || STATUS_STYLE.EXPIRED
             const isBooking = ticket.source === 'BOOKING'
             const isPendingReview = isBooking && ticket.identityReviewStatus === 'PENDING_REVIEW'
+            const canExportTicket =
+              !isPendingReview && ticket.identityReviewStatus !== 'REJECTED'
 
             return (
               <article
@@ -322,25 +368,70 @@ export default function MyTicketsPage() {
                 </div>
 
                 <div className="flex flex-col gap-5 p-5 sm:flex-row">
-                  <div className="relative grid shrink-0 place-items-center self-start overflow-hidden rounded-lg border border-white/10 bg-white p-3 text-night-950">
+                  <div className="flex shrink-0 flex-col items-center gap-2 self-start">
                     <div
-                      className={
-                        isPendingReview
-                          ? 'blur-md select-none pointer-events-none opacity-25 transition-all duration-300'
-                          : 'transition-all duration-300'
-                      }
+                      ref={(el) => {
+                        qrRefs.current[ticket.ticketCode] = el
+                      }}
+                      className="relative grid place-items-center overflow-hidden rounded-lg border border-white/10 bg-white p-3 text-night-950"
                     >
-                      <QrCode value={ticket.qrCode || ticket.ticketCode} className="h-24 w-24" />
+                      <div
+                        className={
+                          isPendingReview
+                            ? 'blur-md select-none pointer-events-none opacity-25 transition-all duration-300'
+                            : 'transition-all duration-300'
+                        }
+                      >
+                        <QrCode value={ticket.qrCode || ticket.ticketCode} className="h-24 w-24" />
+                      </div>
+                      {isPendingReview && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-night-950/75 p-1 text-center backdrop-blur-sm">
+                          <span className="text-xl">🔒</span>
+                          <span className="mt-1 text-[9px] font-bold leading-tight text-amber-200">
+                            Təsdiq gözləyir
+                          </span>
+                          <span className="mt-0.5 text-[8px] font-medium text-frost/60">
+                            QR bloklanıb
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    {isPendingReview && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-night-950/75 p-1 text-center backdrop-blur-sm">
-                        <span className="text-xl">🔒</span>
-                        <span className="mt-1 text-[9px] font-bold leading-tight text-amber-200">
-                          Təsdiq gözləyir
-                        </span>
-                        <span className="mt-0.5 text-[8px] font-medium text-frost/60">
-                          QR bloklanıb
-                        </span>
+
+                    {canExportTicket && (
+                      <div className="grid w-full grid-cols-3 gap-1">
+                        <button
+                          type="button"
+                          title="Bileti şəkil (PNG) olaraq yüklə"
+                          onClick={() =>
+                            downloadTicketImage(ticket, qrRefs.current[ticket.ticketCode])
+                          }
+                          className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-1 text-[10px] font-bold text-frost/80 transition-colors hover:border-ice-300/40 hover:bg-ice-400/15 hover:text-white"
+                        >
+                          📥 Şəkil
+                        </button>
+                        <button
+                          type="button"
+                          title="PDF kimi saxla və ya çap et"
+                          onClick={() =>
+                            printTicketPdf(ticket, qrRefs.current[ticket.ticketCode])
+                          }
+                          className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-1 text-[10px] font-bold text-frost/80 transition-colors hover:border-ice-300/40 hover:bg-ice-400/15 hover:text-white"
+                        >
+                          📄 PDF
+                        </button>
+                        <button
+                          type="button"
+                          title="Bileti paylaş"
+                          onClick={async () => {
+                            const res = await shareTicket(ticket)
+                            if (res?.method === 'clipboard') {
+                              setSuccess('Bilet məlumatları mübadilə buferinə kopyalandı!')
+                            }
+                          }}
+                          className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-1 text-[10px] font-bold text-frost/80 transition-colors hover:border-ice-300/40 hover:bg-ice-400/15 hover:text-white"
+                        >
+                          🔗 Paylaş
+                        </button>
                       </div>
                     )}
                   </div>
@@ -524,6 +615,34 @@ export default function MyTicketsPage() {
             )
           })}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-frost/70">
+            <span>
+              Cəmi <b className="text-white">{shown.length}</b> bilet · Səhifə{' '}
+              <b className="text-white">{page}</b> / {totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+              >
+                ← Əvvəlki
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+              >
+                Növbəti →
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       )}
 
       {confirmState && (

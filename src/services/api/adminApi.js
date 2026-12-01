@@ -15,6 +15,38 @@ export const adminApi = {
   getDashboard: (date) =>
     request(`/api/admin/dashboard${query({ date })}`),
 
+  downloadDashboardCsv: async (date) => {
+    const raw = localStorage.getItem('ha_auth')
+    const token = raw ? JSON.parse(raw)?.token : ''
+    const base = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '')
+    const res = await fetch(`${base}/api/admin/dashboard/export${query({ date })}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (!res.ok) throw new Error('Hesabat faylı yüklənə bilmədi.')
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `arena-hesabat-${date || 'bugun'}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  },
+
+  getFeedbacks: (params = {}) =>
+    request(`/api/admin/feedbacks${query(params)}`),
+  replyFeedback: (id, reply) =>
+    request(`/api/admin/feedbacks/${id}/reply`, {
+      method: 'POST',
+      body: { reply },
+    }),
+  deleteFeedback: (id) =>
+    request(`/api/admin/feedbacks/${id}`, { method: 'DELETE' }),
+
+  getAuditLogs: (params = {}) =>
+    request(`/api/admin/audit-logs${query(params)}`),
+
   getStaff: (search) => request(`/api/admin/staff${query({ q: search })}`),
   createStaffMember: (payload) =>
     request('/api/admin/staff/create', { method: 'POST', body: payload }),

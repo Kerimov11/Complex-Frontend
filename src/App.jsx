@@ -22,6 +22,8 @@ import CashierVerificationPage from './pages/admin/CashierVerificationPage'
 import IdentityVerificationsPage from './pages/admin/IdentityVerificationsPage'
 import ActiveGuestsPage from './pages/admin/ActiveGuestsPage'
 import FinancePage from './pages/admin/FinancePage'
+import AdminFeedbacksPage from './pages/admin/AdminFeedbacksPage'
+import AuditLogsPage from './pages/admin/AuditLogsPage'
 import VolunteerReservationsPage from './pages/volunteer/VolunteerReservationsPage'
 import VolunteerInventoryPage from './pages/volunteer/VolunteerInventoryPage'
 import VolunteerShiftsPage from './pages/volunteer/VolunteerShiftsPage'
@@ -168,6 +170,22 @@ export default function App() {
               element={
                 <ProtectedRoute roles={ADMIN}>
                   <FinancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="feedbacks"
+              element={
+                <ProtectedRoute roles={ADMIN}>
+                  <AdminFeedbacksPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="audit-logs"
+              element={
+                <ProtectedRoute roles={ADMIN}>
+                  <AuditLogsPage />
                 </ProtectedRoute>
               }
             />

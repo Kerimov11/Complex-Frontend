@@ -218,6 +218,14 @@ export const api = {
   getCustomerVerification: () =>
     request(ENDPOINTS.customerVerification),
 
+  getMyFeedbacks: () => request(ENDPOINTS.customerFeedbacks),
+
+  createFeedback: (payload) =>
+    request(ENDPOINTS.customerFeedbacks, {
+      method: 'POST',
+      body: payload,
+    }),
+
   saveAgeVerification: (dateOfBirth) =>
     request(ENDPOINTS.customerAgeVerification, {
       method: 'PUT',

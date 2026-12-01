@@ -54,6 +54,7 @@ export const ENDPOINTS = {
   customerVerification: '/api/customer/verification',
   customerAgeVerification: '/api/customer/verification/age',
   customerIdentityVerification: '/api/customer/verification/identity',
+  customerFeedbacks: '/api/customer/feedbacks',
   activateTicket: (ticketCode) =>
     `/api/customer/reservations/${encodeURIComponent(ticketCode)}/activate`,
   returnTicketSkates: (ticketCode) =>

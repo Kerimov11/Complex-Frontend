@@ -111,6 +111,26 @@ export default function AdminDashboardPage() {
 
             <button
               type="button"
+              onClick={() =>
+                adminApi
+                  .downloadDashboardCsv(selectedDate)
+                  .catch((err) => setError(err?.message || 'CSV yüklənmədi.'))
+              }
+              className="btn-ghost !px-3.5 !py-2 text-xs"
+            >
+              📥 Excel (CSV)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="btn-ghost !px-3.5 !py-2 text-xs"
+            >
+              📄 PDF / Çap
+            </button>
+
+            <button
+              type="button"
               onClick={() => load(selectedDate)}
               className="btn-ghost !px-4 !py-2 text-xs"
             >

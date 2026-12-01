@@ -1360,6 +1360,58 @@ export const EXACT_MAP = {
   ],
   'Ödəniş təsdiqləndi': ['Payment confirmed', 'Оплата подтверждена'],
   'Pulsuz giriş': ['Free entry', 'Бесплатный вход'],
+
+  // Yeni funksiyalar: Sürüş statistikası, Geri dönüş, Eksport, Audit və Xəbərdarlıqlar
+  '📊 Sürüş statistikam': ['📊 My Skating Stats', '📊 Моя статистика катания'],
+  '💬 Geri dönüş (Feedback)': ['💬 Feedback', '💬 Обратная связь'],
+  '🔔 Bildirişlər': ['🔔 Notifications', '🔔 Уведомления'],
+  '👤 Profil məlumatları': ['👤 Profile Info', '👤 Данные профиля'],
+  'Ümumi sürüş seansı': ['Total Skating Sessions', 'Всего сеансов катания'],
+  'Tamamlanmış buz girişi': ['Completed ice entries', 'Завершённые выходы на лёд'],
+  'Buzda keçirilən vaxt': ['Time Spent on Ice', 'Время на льду'],
+  'Ən çox seçilən razmer': ['Most Chosen Size', 'Чаще всего выбираемый размер'],
+  'Konki ölçüsü üzrə statistika': ['Skate size statistics', 'Статистика по размеру коньков'],
+  'Cəmi iştirakçı': ['Total Participants', 'Всего участников'],
+  'Fərdi və qrup sürüşləri daxil': ['Including solo and group sessions', 'Включая индивидуальные и групповые'],
+  'Dinamika': ['Activity Trend', 'Динамика'],
+  'Aylar üzrə sürüş aktivliyi': ['Monthly Skating Activity', 'Активность катания по месяцам'],
+  'Tarixçə': ['History', 'История'],
+  'Son buz sürüşlərim': ['My Recent Skating Sessions', 'Мои последние катания'],
+  'Hələ tamamlanmış buz sürüşünüz yoxdur. İlk biletinizi alıb buza çıxdıqdan sonra statistikanız burada formalaşacaq.': [
+    'You do not have any completed skating sessions yet. Your statistics will appear here after your first session on the ice.',
+    'У вас пока нет завершённых сеансов катания. Ваша статистика появится здесь после первого выхода на лёд.',
+  ],
+  'Rəhbərlik cavabı': ['Management Reply', 'Ответ администрации'],
+  'Cavab gözləyir': ['Awaiting Reply', 'Ожидает ответа'],
+  'Cavablandırılıb': ['Replied', 'Отвечено'],
+  '📥 Şəkil': ['📥 Image', '📥 Фото'],
+  '📄 PDF': ['📄 PDF', '📄 PDF'],
+  '🔗 Paylaş': ['🔗 Share', '🔗 Поделиться'],
+  'Bilet kodu, tarix və ya razmer...': [
+    'Ticket code, date, or skate size...',
+    'Код билета, дата или размер...',
+  ],
+  'Bilet məlumatları mübadilə buferinə kopyalandı!': [
+    'Ticket details copied to clipboard!',
+    'Данные билета скопированы в буфер обмена!',
+  ],
+  '← Əvvəlki': ['← Previous', '← Назад'],
+  'Növbəti →': ['Next →', 'Далее →'],
+  'Müştəri rəyləri': ['Customer Feedback', 'Отзывы клиентов'],
+  'Geri dönüş və cavab': ['Feedback & Replies', 'Обратная связь и ответы'],
+  'Əməliyyat jurnalı': ['Audit Log', 'Журнал операций'],
+  'Audit və təhlükəsizlik': ['Audit & Security', 'Аудит и безопасность'],
+  '📥 Excel (CSV)': ['📥 Excel (CSV)', '📥 Excel (CSV)'],
+  '📥 Excel (CSV) yüklə': ['📥 Download Excel (CSV)', '📥 Скачать Excel (CSV)'],
+  '📄 PDF / Çap': ['📄 PDF / Print', '📄 PDF / Печать'],
+  'İadə edilib': ['Refunded', 'Возвращено'],
+  '🔔 Səsli xəbərdarlıq: Aktiv': ['🔔 Sound Alert: On', '🔔 Звуковое оповещение: Вкл'],
+  '🔔 Canlı səs: Aktiv': ['🔔 Live Sound: On', '🔔 Живой звук: Вкл'],
+  '🔕 Səssiz rejim': ['🔕 Muted', '🔕 Без звука'],
+  'Vaxtı bitmiş müştərilər — Konki hələ təhvil verilməyib!': [
+    'Overdue Skaters — Skates Not Returned Yet!',
+    'Время истекло — Коньки ещё не возвращены!',
+  ],
 }
 
 // Month & Day replacements for date strings
@@ -1709,6 +1761,16 @@ const PATTERNS = [
     re: /^20% endirim\s*\((\d+)\s*nəfər\)$/,
     en: (_, n) => `20% off (${n} people)`,
     ru: (_, n) => `Скидка 20% (${n} чел.)`,
+  },
+  {
+    re: /^Cəmi\s+(\d+)\s+dəqiqə aktiv sürüş$/,
+    en: (_, m) => `Total ${m} min of active skating`,
+    ru: (_, m) => `Всего ${m} мин активного катания`,
+  },
+  {
+    re: /^\+(\d+)\s*dəq gecikir$/,
+    en: (_, m) => `+${m} min overdue`,
+    ru: (_, m) => `Опоздание +${m} мин`,
   },
 ]
 

@@ -5,11 +5,14 @@ import PaymentCard from '../../components/admin/PaymentCard'
 import StatCard from '../../components/admin/StatCard'
 import { formatMoney, formatNumber } from '../../components/admin/formatters'
 import { adminApi } from '../../services/api/adminApi'
+import { useRealtimeEvents } from '../../utils/realtime'
+import { downloadCsvRows } from '../../utils/ticketExport'
 
 const FILTERS = [
   { value: '', label: 'Hamısı' },
   { value: 'PENDING', label: 'Gözləyən' },
   { value: 'SUCCESS', label: 'Uğurlu' },
+  { value: 'REFUNDED', label: 'İadə edilib' },
   { value: 'FAILED', label: 'Uğursuz' },
 ]
 
@@ -18,26 +21,35 @@ export default function FinancePage() {
   const [filter, setFilter] = useState('')
   const [channel, setChannel] = useState('')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
+  const load = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
     try {
       setPayments((await adminApi.getPayments()) || [])
     } catch (err) {
-      setError(err?.message || 'Ödənişlər yüklənmədi.')
-      setPayments([])
+      if (!silent) {
+        setError(err?.message || 'Ödənişlər yüklənmədi.')
+        setPayments([])
+      }
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
   }, [])
 
   useEffect(() => {
     load()
   }, [load])
+
+  useRealtimeEvents(['TICKET_PURCHASED', 'TICKET_REVIEWED'], () => {
+    load(true)
+  })
 
   const summary = useMemo(() => {
     const successful = payments.filter((payment) => payment.status === 'SUCCESS')
@@ -65,6 +77,35 @@ export default function FinancePage() {
     })
   }, [channel, filter, payments, search])
 
+  useEffect(() => {
+    setPage(1)
+  }, [filter, channel, search])
+
+  const PAGE_SIZE = 10
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const pagedPayments = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return visible.slice(start, start + PAGE_SIZE)
+  }, [visible, page])
+
+  function handleExportCsv() {
+    downloadCsvRows(
+      `maliyye-odenisler-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Tranzaksiya ID', 'Referans', 'Müştəri', 'İstifadəçi', 'Kanal', 'Üsul', 'Məbləğ (AZN)', 'Status', 'Tarix'],
+      visible.map((p) => [
+        p.transactionId || '',
+        p.reference || '',
+        p.customerName || '',
+        p.username || '',
+        p.channel || 'ONLINE',
+        p.method || '',
+        p.amount ?? 0,
+        p.status || '',
+        p.paidAt || p.createdAt || '',
+      ])
+    )
+  }
+
   async function changeStatus(payment, status) {
     if (busyId) return
     setBusyId(payment.transactionId)
@@ -88,14 +129,31 @@ export default function FinancePage() {
         title="Ödəniş monitorinqi"
         description="Onlayn gateway və kassir POS tranzaksiyalarını izləyin, statusları idarə edin."
         actions={
-          <button
-            type="button"
-            onClick={load}
-            disabled={loading}
-            className="btn-ghost !px-5 !py-2.5 text-sm disabled:opacity-50"
-          >
-            {loading ? 'Yüklənir...' : 'Yenilə'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={visible.length === 0}
+              className="btn-ghost !px-4 !py-2.5 text-xs disabled:opacity-40"
+            >
+              📥 Excel (CSV)
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="btn-ghost !px-4 !py-2.5 text-xs"
+            >
+              📄 PDF / Çap
+            </button>
+            <button
+              type="button"
+              onClick={() => load()}
+              disabled={loading}
+              className="btn-ghost !px-5 !py-2.5 text-sm disabled:opacity-50"
+            >
+              {loading ? 'Yüklənir...' : 'Yenilə'}
+            </button>
+          </div>
         }
       />
 
@@ -173,16 +231,45 @@ export default function FinancePage() {
           Bu filtr üzrə ödəniş tapılmadı.
         </div>
       ) : (
-        <div className="mt-5 grid gap-4 lg:grid-cols-2">
-          {visible.map((payment) => (
-            <PaymentCard
-              key={payment.transactionId}
-              payment={payment}
-              busy={busyId === payment.transactionId}
-              onChange={changeStatus}
-            />
-          ))}
-        </div>
+        <>
+          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+            {pagedPayments.map((payment) => (
+              <PaymentCard
+                key={payment.transactionId}
+                payment={payment}
+                busy={busyId === payment.transactionId}
+                onChange={changeStatus}
+              />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-frost/70">
+              <span>
+                Cəmi <b className="text-white">{visible.length}</b> ödəniş · Səhifə{' '}
+                <b className="text-white">{page}</b> / {totalPages}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+                >
+                  ← Əvvəlki
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+                >
+                  Növbəti →
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   )

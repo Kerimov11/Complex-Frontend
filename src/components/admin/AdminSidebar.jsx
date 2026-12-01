@@ -47,6 +47,20 @@ export default function AdminSidebar() {
           show: isAdmin,
           icon: '₼',
         },
+        {
+          to: '/admin/feedbacks',
+          label: 'Müştəri rəyləri',
+          hint: 'Geri dönüş və cavab',
+          show: isAdmin,
+          icon: '💬',
+        },
+        {
+          to: '/admin/audit-logs',
+          label: 'Əməliyyat jurnalı',
+          hint: 'Audit və təhlükəsizlik',
+          show: isAdmin,
+          icon: '🛡',
+        },
       ],
     },
     {

@@ -5,6 +5,7 @@ import StatCard from '../../components/admin/StatCard'
 import { formatDateTime } from '../../components/admin/formatters'
 import { formatShiftDate, formatShiftRange } from '../../components/shift/formatters'
 import { shiftApi } from '../../services/api/shiftApi'
+import { playAlertSound, useRealtimeEvents } from '../../utils/realtime'
 
 const STATUS_STYLE = {
   CONFIRMED: 'border-emerald-300/25 bg-emerald-400/10 text-emerald-100',
@@ -38,12 +39,33 @@ export default function VolunteerReservationsPage() {
   const [reservations, setReservations] = useState([])
   const [live, setLive] = useState([])
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('ha_volunteer_sound') !== '0'
+    } catch {
+      return true
+    }
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [busyId, setBusyId] = useState(null)
   const [now, setNow] = useState(() => Date.now())
   const [fetchedAt, setFetchedAt] = useState(() => Date.now())
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('ha_volunteer_sound', next ? '1' : '0')
+      } catch {
+        // ignore
+      }
+      if (next) playAlertSound('info')
+      return next
+    })
+  }
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true)
@@ -77,6 +99,16 @@ export default function VolunteerReservationsPage() {
     return () => clearInterval(timer)
   }, [load])
 
+  useRealtimeEvents(
+    ['RESERVATION_ACTIVATED', 'SKATE_READY', 'SKATE_HANDED_OUT'],
+    (ev) => {
+      if (ev?.type === 'RESERVATION_ACTIVATED' && soundEnabled) {
+        playAlertSound('info')
+      }
+      load(true)
+    }
+  )
+
   const filteredUpcoming = useMemo(() => {
     const liveIds = new Set(live.map((reservation) => reservation.id))
     const needle = search.trim().toLowerCase()
@@ -96,6 +128,17 @@ export default function VolunteerReservationsPage() {
         return haystack.includes(needle)
       })
   }, [reservations, live, search])
+
+  useEffect(() => {
+    setPage(1)
+  }, [search])
+
+  const PAGE_SIZE = 10
+  const totalPages = Math.max(1, Math.ceil(filteredUpcoming.length / PAGE_SIZE))
+  const pagedUpcoming = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return filteredUpcoming.slice(start, start + PAGE_SIZE)
+  }, [filteredUpcoming, page])
 
   const waiting = live.filter((reservation) => !reservation.skateReserved).length
   const preparing = live.filter((reservation) => reservation.skateReserved).length
@@ -147,13 +190,26 @@ export default function VolunteerReservationsPage() {
         title="Konki təhvili"
         description="Müştəri taymeri aktivləşdirən kimi tələb aşağıdakı canlı siqnal bölməsində görünür. Lazımi ölçünü götürüb “Konki hazırdır” düyməsini basın, sonra təhvili qeyd edin."
         actions={
-          <button
-            type="button"
-            onClick={() => load()}
-            className="btn-ghost !px-5 !py-2.5 text-sm"
-          >
-            Yenilə
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSound}
+              className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-colors ${
+                soundEnabled
+                  ? 'border-emerald-300/35 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/25'
+                  : 'border-white/15 bg-white/[0.04] text-frost/60 hover:text-white'
+              }`}
+            >
+              {soundEnabled ? '🔔 Canlı səs: Aktiv' : '🔕 Səssiz rejim'}
+            </button>
+            <button
+              type="button"
+              onClick={() => load()}
+              className="btn-ghost !px-5 !py-2.5 text-sm"
+            >
+              Yenilə
+            </button>
+          </div>
         }
       />
 
@@ -363,7 +419,7 @@ export default function VolunteerReservationsPage() {
                 Gözləyən rezervasiya tapılmadı.
               </div>
             )}
-            {filteredUpcoming.map((reservation) => (
+            {pagedUpcoming.map((reservation) => (
               <div
                 key={reservation.id}
                 className="flex flex-col gap-4 p-4 transition-colors hover:bg-white/[0.025] xl:flex-row xl:items-center xl:justify-between"
@@ -431,6 +487,32 @@ export default function VolunteerReservationsPage() {
               </div>
             ))}
           </div>
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.02] px-4 py-3 text-xs text-frost/70">
+              <span>
+                Cəmi <b className="text-white">{filteredUpcoming.length}</b> rezervasiya · Səhifə{' '}
+                <b className="text-white">{page}</b> / {totalPages}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+                >
+                  ← Əvvəlki
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="btn-ghost !px-3.5 !py-1.5 text-xs disabled:opacity-40"
+                >
+                  Növbəti →
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>
