@@ -1304,10 +1304,13 @@ export default function AccountPage() {
                           value={dateOfBirth}
                           onChange={(e) => setDateOfBirth(e.target.value)}
                           max={new Date().toISOString().slice(0, 10)}
-                          className="input-ice w-full [color-scheme:dark]"
+                          disabled={Boolean(profile?.dateOfBirth)}
+                          className="input-ice w-full [color-scheme:dark] disabled:cursor-not-allowed disabled:opacity-60"
                         />
                         <p className="mt-1 text-[11px] text-frost/50">
-                          Doğum tarixi bilet alarkən yaş kateqoriyasının və endirimlərin müəyyənləşdirilməsi üçün istifadə olunur.
+                          {profile?.dateOfBirth
+                            ? 'Doğum tarixi bir dəfə qeyd olunur və sonradan dəyişdirilə bilməz. Səhv varsa, administrasiya ilə əlaqə saxlayın.'
+                            : 'Doğum tarixi bilet alarkən yaş kateqoriyasının və endirimlərin müəyyənləşdirilməsi üçün istifadə olunur.'}
                         </p>
                       </div>
                     </div>

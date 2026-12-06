@@ -141,13 +141,30 @@ export async function printTicketPdf(ticket, qrContainerEl) {
   const dateStr = ticket.sessionDate ? formatDateAZ(ticket.sessionDate) : 'Sərbəst tarix'
   const sizesStr = (ticket.skateSizes || []).join(', ') || '—'
 
+  // Bilet sahələri (məs. kod) müştəri tərəfindən təyin oluna bildiyi üçün HTML-ə yazmazdan əvvəl escape edilir.
+  const esc = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+
+  const esc = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+
   const win = window.open('', '_blank', 'width=760,height=640')
   if (!win) return
   win.document.write(`<!doctype html>
 <html lang="az">
 <head>
   <meta charset="utf-8" />
-  <title>Bilet - ${ticket.ticketCode}</title>
+  <title>Bilet - ${esc(ticket.ticketCode)}</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8fafc; color: #0f172a; padding: 32px; }
     .card { max-width: 640px; margin: 0 auto; border: 2px solid #0284c7; border-radius: 16px; padding: 28px; background: #fff; display: flex; justify-content: space-between; gap: 24px; align-items: center; }
@@ -165,11 +182,11 @@ export async function printTicketPdf(ticket, qrContainerEl) {
   <div class="card">
     <div>
       <div class="eyebrow">Heydər Əliyev İdman və Konsert Kompleksi · Buz Arenası</div>
-      <div class="code">${ticket.ticketCode || ''}</div>
-      <div class="row"><div class="label">Tarix və Müddət</div><b>${dateStr} · ${ticket.durationMinutes || 60} dəq</b></div>
-      <div class="row"><div class="label">İştirakçı sayı</div><b>${ticket.participantCount || 1} nəfər</b></div>
-      <div class="row"><div class="label">Konki razmeri</div><b>${sizesStr}</b></div>
-      <div class="row"><div class="label">Status</div><b>${ticket.statusLabel || 'Aktiv'}</b></div>
+      <div class="code">${esc(ticket.ticketCode)}</div>
+      <div class="row"><div class="label">Tarix və Müddət</div><b>${esc(dateStr)} · ${esc(ticket.durationMinutes || 60)} dəq</b></div>
+      <div class="row"><div class="label">İştirakçı sayı</div><b>${esc(ticket.participantCount || 1)} nəfər</b></div>
+      <div class="row"><div class="label">Konki razmeri</div><b>${esc(sizesStr)}</b></div>
+      <div class="row"><div class="label">Status</div><b>${esc(ticket.statusLabel || 'Aktiv')}</b></div>
     </div>
     <div class="qr">
       ${qrSvgHtml}
@@ -212,8 +229,16 @@ export async function shareTicket(ticket) {
  * Cədvəl məlumatlarını UTF-8 BOM CSV (Excel uyğun) faylı kimi yükləyir.
  */
 export function downloadCsvRows(filename, headers, rows) {
+  // Excel/Sheets "=", "@" və s. ilə başlayan hüceyrəni düstur kimi icra edir (CSV injection). Müştəri
+  // tərəfindən daxil edilən ad/qeyd sahələri bu cür başlaya bilər — başına ' qoyub mətnə çeviririk.
+  // Telefon/mənfi rəqəm kimi zərərsiz "+" və "-" ilə başlayan dəyərlərə toxunmuruq.
+  const neutralizeFormula = (text) => {
+    if (/^[=@\t\r]/.test(text)) return `'${text}`
+    if (/^[+-]/.test(text) && !/^[+-][\d\s().,-]*$/.test(text)) return `'${text}`
+    return text
+  }
   const escapeCell = (val) => {
-    const s = val === null || val === undefined ? '' : String(val)
+    const s = neutralizeFormula(val === null || val === undefined ? '' : String(val))
     if (s.includes(';') || s.includes('"') || s.includes('\n')) {
       return `"${s.replace(/"/g, '""')}"`
     }

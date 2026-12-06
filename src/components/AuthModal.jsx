@@ -38,7 +38,8 @@ export default function AuthModal() {
   })
 
   // Şifrəmi unutdum state-ləri
-  const [forgotMethod, setForgotMethod] = useState('EMAIL') // 'EMAIL' | 'PHONE'
+  // Yalnız e-poçt ilə bərpa dəstəklənir (SMS göndərişi qurulmayıb).
+  const forgotMethod = 'EMAIL'
   const [forgotIdentifier, setForgotIdentifier] = useState('')
   const [forgotStep, setForgotStep] = useState(1) // 1: kod göndər, 2: kodu və yeni şifrəni yaz
   const [forgotInfo, setForgotInfo] = useState(null)
@@ -500,58 +501,16 @@ export default function AuthModal() {
               {forgotStep === 1 ? (
                 <form onSubmit={submitForgotRequest} className="space-y-4">
                   <div>
-                    <p className={labelCls}>Bərpa üsulunu seçin</p>
-                    <div className="mt-1.5 grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setForgotMethod('EMAIL')
-                          setForgotIdentifier('')
-                          setForgotError('')
-                        }}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors ${
-                          forgotMethod === 'EMAIL'
-                            ? 'border-ice-300/60 bg-ice-400/20 text-ice-100'
-                            : 'border-white/10 bg-white/[0.03] text-frost/60 hover:text-white'
-                        }`}
-                      >
-                        ✉️ Gmail / E-poçt ilə
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setForgotMethod('PHONE')
-                          setForgotIdentifier('')
-                          setForgotError('')
-                        }}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors ${
-                          forgotMethod === 'PHONE'
-                            ? 'border-ice-300/60 bg-ice-400/20 text-ice-100'
-                            : 'border-white/10 bg-white/[0.03] text-frost/60 hover:text-white'
-                        }`}
-                      >
-                        📱 Telefon nömrəsi ilə
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
                     <label className={labelCls} htmlFor="forgot-identifier">
-                      {forgotMethod === 'EMAIL'
-                        ? 'Gmail / E-poçt ünvanınız'
-                        : 'Qeydiyyatda olan telefon nömrəniz'}
+                      Qeydiyyatda olan e-poçt ünvanınız
                     </label>
                     <input
                       id="forgot-identifier"
-                      type={forgotMethod === 'EMAIL' ? 'email' : 'tel'}
+                      type="email"
                       value={forgotIdentifier}
                       onChange={(e) => setForgotIdentifier(e.target.value)}
                       className={inputCls}
-                      placeholder={
-                        forgotMethod === 'EMAIL'
-                          ? 'demo@icearena.az'
-                          : '+994 50 111 22 33'
-                      }
+                      placeholder="ad@gmail.com"
                       required
                     />
                   </div>
@@ -569,11 +528,7 @@ export default function AuthModal() {
                       forgotBusy ? 'cursor-not-allowed opacity-60' : ''
                     }`}
                   >
-                    {forgotBusy
-                      ? 'Göndərilir…'
-                      : forgotMethod === 'EMAIL'
-                        ? 'Gmail-ə təsdiq kodu göndər'
-                        : 'Nömrəyə SMS kod göndər'}
+                    {forgotBusy ? 'Göndərilir…' : 'E-poçta təsdiq kodu göndər'}
                   </button>
 
                   <button
@@ -589,25 +544,6 @@ export default function AuthModal() {
                   {forgotSuccess && (
                     <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-100">
                       <p className="font-semibold">{forgotSuccess}</p>
-                      {forgotInfo?.demoResetCode && (
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300/30 bg-night-950/60 px-3 py-2">
-                          <span>
-                            Gələn mesaj kodu:{' '}
-                            <strong className="font-mono text-sm tracking-widest text-white">
-                              {forgotInfo.demoResetCode}
-                            </strong>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setResetCode(forgotInfo.demoResetCode)
-                            }
-                            className="rounded bg-emerald-400/20 px-2 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-400/30"
-                          >
-                            Kodu daxil et
-                          </button>
-                        </div>
-                      )}
                     </div>
                   )}
 
@@ -708,7 +644,7 @@ export default function AuthModal() {
             </p>
           )}
 
-          {!isForgot && (
+          {!isForgot && import.meta.env.DEV && (
             <div className="mt-5 rounded-lg border border-ice-300/25 bg-ice-400/10 p-4">
               <p className="text-xs leading-relaxed text-frost/65">
                 Demo hesab: <span className="font-bold text-white">demo</span> /{' '}

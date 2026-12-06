@@ -3,3 +3,7 @@ dist
 .DS_Store
 *.local
 .vite
+# İstifadə olunmayan böyük media faylları (62 MB .MOV və dublikatlar) repoya düşməsin
+public/live-temp.mp4
+public/live.mp4/
+public/about-arena.jpg/

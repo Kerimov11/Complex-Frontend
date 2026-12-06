@@ -108,8 +108,9 @@ export const adminApi = {
       method: 'POST',
       body: { code },
     }),
+  // Kassada ilk skan vəziyyəti dəyişir (bilet "kassada təsdiqlənir") — ona görə POST.
   lookupCode: (code) =>
-    request(`/api/verification/lookup${query({ code })}`),
+    request(`/api/verification/lookup${query({ code })}`, { method: 'POST' }),
   handoverCode: (code) =>
     request('/api/verification/handover', {
       method: 'POST',

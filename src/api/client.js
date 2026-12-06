@@ -122,10 +122,28 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
+    // Token göndərilmişdi, amma server 401 qaytardı: sessiya bitib (və ya parol dəyişib) —
+    // istifadəçini avtomatik çıxarıb yenidən giriş təklif edirik (AuthContext dinləyir).
+    if (res.status === 401 && auth && token) {
+      notifySessionExpired()
+    }
     throw new ApiError(extractMessage(data, res.status), res.status, data)
   }
 
   return data
+}
+
+export const SESSION_EXPIRED_EVENT = 'ha:auth-expired'
+
+function notifySessionExpired() {
+  try {
+    localStorage.removeItem(AUTH_KEY)
+  } catch {
+    // localStorage əlçatmazdırsa yalnız hadisə göndərilir
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+  }
 }
 
 export const api = {

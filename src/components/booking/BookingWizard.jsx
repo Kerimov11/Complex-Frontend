@@ -819,38 +819,6 @@ export default function BookingWizard({ onTicketChange }) {
         })
       }
 
-      if (Number(next.price.payable) > 0) {
-        paymentRecord = await api.createPayment({
-          amount: Math.round(Number(next.price.payable) * 100) / 100,
-          reference: next.reference,
-          reservationIds: created.map((reservation) => reservation.id),
-          date: next.session.date,
-          startTime: next.session.time,
-          durationMinutes: next.session.durationMinutes,
-          student: eligibility.student,
-          studentCount: eligibility.studentCount,
-          family: eligibility.family,
-          push30: eligibility.push30,
-          push30Phone: benefits.push30 ? push30Phone.replace(/[^0-9]/g, '') : undefined,
-          qazi: eligibility.qazi,
-          qaziVisits: eligibility.qaziVisits,
-          qaziFullName: benefits.qazi ? qaziFullName.trim() : undefined,
-          shaheed: eligibility.shaheed,
-          shaheedCount: eligibility.shaheedCount,
-          shaheedVerified: eligibility.shaheedVerified,
-        })
-
-        if (!paymentRecord?.transactionId) {
-          throw new Error('Ödəniş yaradıla bilmədi')
-        }
-
-        const paid = await api.payPayment(paymentRecord.transactionId)
-        if (paid?.status !== 'SUCCESS') {
-          throw new Error('Ödəniş təsdiqlənmədi')
-        }
-        paymentRecord = paid
-      }
-
       const photoPayload = created.map((res, idx) => ({
         reservationId: res.id,
         participantName: next.people[idx]?.name || '',
@@ -898,6 +866,42 @@ export default function BookingWizard({ onTicketChange }) {
           shaheedCount: effectiveShaheedCount,
           participants: photoPayload,
         })
+      }
+
+      // Ödəniş ən sonda aparılır: şəkillərin yüklənməsi (ən çox uğursuz ola bilən addım) artıq bitib,
+      // beləliklə pul tutulduqdan sonra sifarişin ləğv edilməsi vəziyyəti yaranmır.
+      // Tam pulsuz sifarişdə (0 AZN) server ödənişi dərhal təsdiqləyir və rezervasiyaları aktivləşdirir;
+      // əks halda bilet "Biletlərim"də görünməz və turniketdən keçməzdi.
+      paymentRecord = await api.createPayment({
+        amount: Math.round(Number(next.price.payable) * 100) / 100,
+        reference: next.reference,
+        reservationIds: created.map((reservation) => reservation.id),
+        date: next.session.date,
+        startTime: next.session.time,
+        durationMinutes: next.session.durationMinutes,
+        student: eligibility.student,
+        studentCount: eligibility.studentCount,
+        family: eligibility.family,
+        push30: eligibility.push30,
+        push30Phone: benefits.push30 ? push30Phone.replace(/[^0-9]/g, '') : undefined,
+        qazi: eligibility.qazi,
+        qaziVisits: eligibility.qaziVisits,
+        qaziFullName: benefits.qazi ? qaziFullName.trim() : undefined,
+        shaheed: eligibility.shaheed,
+        shaheedCount: eligibility.shaheedCount,
+        shaheedVerified: eligibility.shaheedVerified,
+      })
+
+      if (!paymentRecord?.transactionId) {
+        throw new Error('Ödəniş yaradıla bilmədi')
+      }
+
+      if (paymentRecord.status !== 'SUCCESS') {
+        const paid = await api.payPayment(paymentRecord.transactionId)
+        if (paid?.status !== 'SUCCESS') {
+          throw new Error('Ödəniş təsdiqlənmədi')
+        }
+        paymentRecord = paid
       }
     } catch (err) {
       // Çoxnəfərli sifarişin bir hissəsi yaradılıbsa, konki stokunu
@@ -959,7 +963,8 @@ export default function BookingWizard({ onTicketChange }) {
             transactionId: paymentRecord.transactionId,
             reference: paymentRecord.reference,
             amount: paymentRecord.amount,
-            status: paymentRecord.status,
+            status:
+              Number(next.price.payable) <= 0 ? 'FREE' : paymentRecord.status,
             last4: paymentInfo?.last4 || null,
             holder: paymentInfo?.holder || null,
           }

@@ -7,3 +7,8 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+    envVars:
+      # Backend ünvanı (məs. https://ice-arena-api.onrender.com). Verilməsə build http://localhost:8080-ə
+      # sorğu göndərən sayt yaradır — dəyəri Render panelində daxil edin.
+      - key: VITE_API_BASE_URL
+        sync: false

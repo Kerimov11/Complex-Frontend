@@ -1,39 +1,50 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Snowfall from './components/Snowfall'
 import AppHeader, { isStaffArea } from './components/AppHeader'
 import Footer from './components/Footer'
 import AuthModal from './components/AuthModal'
+import ErrorBoundary from './components/ErrorBoundary'
 import HomePage from './pages/HomePage'
-import PricingPage from './pages/PricingPage'
-import BookingPage from './pages/BookingPage'
-import LivePage from './pages/LivePage'
-import AboutPage from './pages/AboutPage'
-import ActivitiesPage from './pages/ActivitiesPage'
-import ContactPage from './pages/ContactPage'
-import RulesPage from './pages/RulesPage'
-import AdminLayout from './components/admin/AdminLayout'
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
-import StaffManagementPage from './pages/admin/StaffManagementPage'
-import SkateInventoryPage from './pages/admin/SkateInventoryPage'
-import CashierPosPage from './pages/admin/CashierPosPage'
-import VerificationPage from './pages/admin/VerificationPage'
-import CashierVerificationPage from './pages/admin/CashierVerificationPage'
-import IdentityVerificationsPage from './pages/admin/IdentityVerificationsPage'
-import ActiveGuestsPage from './pages/admin/ActiveGuestsPage'
-import FinancePage from './pages/admin/FinancePage'
-import AdminFeedbacksPage from './pages/admin/AdminFeedbacksPage'
-import AuditLogsPage from './pages/admin/AuditLogsPage'
-import VolunteerReservationsPage from './pages/volunteer/VolunteerReservationsPage'
-import VolunteerInventoryPage from './pages/volunteer/VolunteerInventoryPage'
-import VolunteerShiftsPage from './pages/volunteer/VolunteerShiftsPage'
-import ShiftOverviewPage from './pages/coordinator/ShiftOverviewPage'
-import ShiftSlotPlannerPage from './pages/coordinator/ShiftSlotPlannerPage'
-import MyTicketsPage from './pages/user/MyTicketsPage'
-import AccountPage from './pages/user/AccountPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { useAuth } from './auth/AuthContext'
 import { staffHomePath } from './utils/staffRoutes'
+
+// Hər səhifə ayrıca fayl (chunk) kimi yüklənir: müştəri admin/könüllü panel kodunu yükləmir.
+const PricingPage = lazy(() => import('./pages/PricingPage'))
+const BookingPage = lazy(() => import('./pages/BookingPage'))
+const LivePage = lazy(() => import('./pages/LivePage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const ActivitiesPage = lazy(() => import('./pages/ActivitiesPage'))
+const ContactPage = lazy(() => import('./pages/ContactPage'))
+const RulesPage = lazy(() => import('./pages/RulesPage'))
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
+const StaffManagementPage = lazy(() => import('./pages/admin/StaffManagementPage'))
+const SkateInventoryPage = lazy(() => import('./pages/admin/SkateInventoryPage'))
+const CashierPosPage = lazy(() => import('./pages/admin/CashierPosPage'))
+const VerificationPage = lazy(() => import('./pages/admin/VerificationPage'))
+const CashierVerificationPage = lazy(() => import('./pages/admin/CashierVerificationPage'))
+const IdentityVerificationsPage = lazy(() => import('./pages/admin/IdentityVerificationsPage'))
+const ActiveGuestsPage = lazy(() => import('./pages/admin/ActiveGuestsPage'))
+const FinancePage = lazy(() => import('./pages/admin/FinancePage'))
+const AdminFeedbacksPage = lazy(() => import('./pages/admin/AdminFeedbacksPage'))
+const AuditLogsPage = lazy(() => import('./pages/admin/AuditLogsPage'))
+const VolunteerReservationsPage = lazy(() => import('./pages/volunteer/VolunteerReservationsPage'))
+const VolunteerInventoryPage = lazy(() => import('./pages/volunteer/VolunteerInventoryPage'))
+const VolunteerShiftsPage = lazy(() => import('./pages/volunteer/VolunteerShiftsPage'))
+const ShiftOverviewPage = lazy(() => import('./pages/coordinator/ShiftOverviewPage'))
+const ShiftSlotPlannerPage = lazy(() => import('./pages/coordinator/ShiftSlotPlannerPage'))
+const MyTicketsPage = lazy(() => import('./pages/user/MyTicketsPage'))
+const AccountPage = lazy(() => import('./pages/user/AccountPage'))
+
+function PageFallback() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center px-4 text-sm text-frost/60" role="status">
+      Yüklənir…
+    </div>
+  )
+}
 
 const ADMIN = ['ROLE_ADMIN']
 const COORD = ['ROLE_ADMIN', 'ROLE_COORDINATOR']
@@ -87,6 +98,8 @@ export default function App() {
       <Snowfall />
       <AppHeader />
       <main className="relative z-10">
+        <ErrorBoundary resetKey={pathname}>
+        <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/qiymetler" element={<PricingPage />} />
@@ -327,6 +340,8 @@ export default function App() {
             }
           />
         </Routes>
+        </Suspense>
+        </ErrorBoundary>
       </main>
       {showPublicFooter && (
         <Footer />

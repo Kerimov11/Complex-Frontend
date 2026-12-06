@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../api/client'
+import { api, SESSION_EXPIRED_EVENT } from '../api/client'
 import { clearVoucher, loadLastVoucherRaw } from '../utils/voucher'
 
 const AUTH_KEY = 'ha_auth'
@@ -140,6 +140,19 @@ export function AuthProvider({ children }) {
       cancelled = true
     }
   }, [auth?.token, updateVerification])
+
+  // Server 401 qaytardıqda (token bitib / parol dəyişib) sessiyanı təmizləyib giriş pəncərəsini açırıq.
+  useEffect(() => {
+    function onSessionExpired() {
+      setAuth(null)
+      setVerificationLoading(false)
+      setMode('login')
+      setError('Sessiyanın müddəti bitib. Zəhmət olmasa yenidən daxil olun.')
+      setOpen(true)
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired)
+  }, [])
 
   const login = useCallback(
     async (username, password) => {
