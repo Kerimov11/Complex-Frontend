@@ -150,14 +150,6 @@ export async function printTicketPdf(ticket, qrContainerEl) {
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;')
 
-  const esc = (value) =>
-    String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;')
-
   const win = window.open('', '_blank', 'width=760,height=640')
   if (!win) return
   win.document.write(`<!doctype html>
