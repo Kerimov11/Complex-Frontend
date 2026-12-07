@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import AdminNotice from '../../components/admin/AdminNotice'
 import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import StatCard from '../../components/admin/StatCard'
@@ -20,7 +20,6 @@ function validateFullName(name) {
 
 export default function CashierPosPage() {
   const [date, setDate] = useState(todayISO())
-  const [sessions, setSessions] = useState([])
   const [sessionId, setSessionId] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
   const [quantity, setQuantity] = useState('1')
@@ -44,7 +43,6 @@ export default function CashierPosPage() {
         cashierApi.report(date),
       ])
       const list = Array.isArray(sessionData) ? sessionData : []
-      setSessions(list)
       setReport(reportData)
       setSessionId((current) => {
         if (current && list.some((item) => String(item.id) === String(current))) {

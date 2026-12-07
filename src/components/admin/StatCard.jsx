@@ -1,4 +1,4 @@
-export default function StatCard({ label, value, hint, tone = 'ice', icon }) {
+export default function StatCard({ label, value, hint, tone = 'ice' }) {
   const tones = {
     ice: 'border-l-ice-400',
     green: 'border-l-emerald-400',

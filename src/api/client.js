@@ -113,7 +113,7 @@ async function request(path, options = {}) {
   }
 
   const contentType = res.headers.get('content-type') || ''
-  let data = null
+  let data
   if (contentType.includes('application/json')) {
     data = await res.json().catch(() => null)
   } else {

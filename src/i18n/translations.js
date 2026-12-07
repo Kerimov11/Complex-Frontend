@@ -1356,12 +1356,6 @@ export const EXACT_MAP = {
     'Entry: Any time during opening hours',
     'Вход: в любое время в часы работы',
   ],
-  'İştirakçılar və konki razmerləri': [
-    'Participants & Skate Sizes',
-    'Участники и размеры коньков',
-  ],
-  'Ödəniş təsdiqləndi': ['Payment confirmed', 'Оплата подтверждена'],
-  'Pulsuz giriş': ['Free entry', 'Бесплатный вход'],
 
   // Yeni funksiyalar: Sürüş statistikası, Geri dönüş, Eksport, Audit və Xəbərdarlıqlar
   '📊 Sürüş statistikam': ['📊 My Skating Stats', '📊 Моя статистика катания'],

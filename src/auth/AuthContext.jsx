@@ -140,7 +140,7 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true
     }
-  }, [auth?.token, updateVerification])
+  }, [auth?.token, auth?.roles, updateVerification])
 
   // Server 401 qaytardıqda (token bitib / parol dəyişib) sessiyanı təmizləyib giriş pəncərəsini açırıq.
   useEffect(() => {

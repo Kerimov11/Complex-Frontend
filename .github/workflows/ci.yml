@@ -1,0 +1,22 @@
+# Hər push və pull request-də: lint, testlər və build. Xəta olsa GitHub-da qırmızı X görünür.
+# Render-də "Auto-Deploy: After CI Checks Pass" seçilsə, uğursuz yoxlamadan sonra deploy edilmir.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

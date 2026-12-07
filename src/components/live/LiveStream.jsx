@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { getLiveStatus } from '../../api/client'
 import { SITE } from '../../data/config'
 
 const STREAM_POSTER = '/about-arena-img.jpg'

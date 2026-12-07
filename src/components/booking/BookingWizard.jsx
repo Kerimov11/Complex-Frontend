@@ -17,7 +17,6 @@ import {
 import PaymentModal from './PaymentModal'
 import {
   addDaysISO,
-  dayNameAZ,
   formatDateAZ,
   formatDurationAZ,
   toISODate,
@@ -25,11 +24,9 @@ import {
 import { RULES } from '../../data/config'
 import {
   daySalesClosed,
-  closingTimeLabel,
   effectiveSessionStart,
   iceEntryWarning,
   resolveActiveSession,
-  salesCutoffLabel,
   sessionEndTime,
 } from '../../utils/schedule'
 
@@ -76,10 +73,6 @@ function Step({ num, title }) {
   )
 }
 
-function backendTime(value) {
-  return value ? String(value).slice(0, 5) : ''
-}
-
 export default function BookingWizard({ onTicketChange }) {
   const {
     user,
@@ -93,7 +86,7 @@ export default function BookingWizard({ onTicketChange }) {
   const [step, setStep] = useState(1)
   const [error, setError] = useState('')
 
-  const [date, setDate] = useState(addDaysISO(0))
+  const [date] = useState(addDaysISO(0))
   const [duration, setDuration] = useState('hour')
   const [qty, setQty] = useState(1)
   const [people, setPeople] = useState([{ name: '', age: '', skateSize: '' }])
@@ -140,9 +133,6 @@ export default function BookingWizard({ onTicketChange }) {
   const [skatesLoading, setSkatesLoading] = useState(true)
   const [skatesError, setSkatesError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [availability, setAvailability] = useState(null)
-  const [availabilityLoading, setAvailabilityLoading] = useState(false)
-  const [availabilityError, setAvailabilityError] = useState('')
   const [quote, setQuote] = useState(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
   const [quoteError, setQuoteError] = useState('')
@@ -209,8 +199,6 @@ export default function BookingWizard({ onTicketChange }) {
   }, [date, sessionsReload])
 
   const todayISO = toISODate(new Date(now))
-  const todayClosed = daySalesClosed(todayISO, new Date(now))
-  const dateClosed = daySalesClosed(date, new Date(now))
   const entryWarning = iceEntryWarning(new Date(now))
 
   const skatesSorted = useMemo(
@@ -235,11 +223,6 @@ export default function BookingWizard({ onTicketChange }) {
     () => effectiveSessionStart(backendSession, date, new Date(now)),
     [backendSession, date, now]
   )
-  const hasOpenSlot = Boolean(backendSession)
-
-  const backendReady =
-    !sessionsLoading && !sessionsError && Boolean(backendSession)
-
   const effectiveStudentCount = benefits.student
     ? Math.max(1, Math.min(people.length, Number(studentCount) || 1))
     : 0
@@ -289,13 +272,6 @@ export default function BookingWizard({ onTicketChange }) {
     () => priceFromQuote(quote, duration) || localPrice,
     [quote, duration, localPrice]
   )
-
-  // Müştəri istədiyi vaxt sərbəst bilet ala bilər.
-  useEffect(() => {
-    setAvailability(null)
-    setAvailabilityLoading(false)
-    setAvailabilityError('')
-  }, [backendSession?.id, time, durationMinutes])
 
   // Backend qiymət mühərriki. O, qrup/5+1 endirimlərini avtomatik seçir.
   useEffect(() => {
@@ -404,21 +380,6 @@ export default function BookingWizard({ onTicketChange }) {
     sessionIdRef.current = backendSession?.id || null
     loadSkates()
   }, [backendSession?.id, loadSkates])
-
-  const canContinue =
-    hasOpenSlot &&
-    backendReady
-  const continueBlockReason = !hasOpenSlot
-    ? 'Bu tarix üçün aktiv sessiya tapılmadı.'
-    : sessionsLoading
-      ? 'Seanslar yüklənir…'
-      : sessionsError
-        ? `${sessionsError}`
-        : sessions.length === 0
-          ? 'Bu tarix üçün seans yoxdur - başqa gün seçin.'
-          : !backendSession
-            ? 'Aktiv sessiya tapılmadı.'
-            : ''
 
   // Biletin etibarlılıq müddəti bitdikdə ekrandan/sistemdən avtomatik silinməsi
   useEffect(() => {

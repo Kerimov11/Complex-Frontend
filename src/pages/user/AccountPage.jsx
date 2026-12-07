@@ -180,12 +180,6 @@ export default function AccountPage() {
     localStorage.setItem('ha_read_notifications', JSON.stringify(allIds))
   }
 
-  function clearAllNotifications() {
-    const allIds = generatedNotifications.map((n) => n.id)
-    setReadNotificationIds(allIds)
-    localStorage.setItem('ha_read_notifications', JSON.stringify(allIds))
-  }
-
   async function handleCopyUsername() {
     const uname = profile?.username || user?.username || ''
     if (!uname || !navigator?.clipboard) return

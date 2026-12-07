@@ -12,4 +12,9 @@ export default defineConfig({
     target: 'es2018',
     sourcemap: false,
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    css: false,
+  },
 })

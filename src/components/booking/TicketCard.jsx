@@ -9,10 +9,6 @@ import {
 import { formatPrice, ticketValidUntil } from '../../utils/ticket'
 import { iceEntryWarning } from '../../utils/schedule'
 
-function shortTime(value) {
-  return value ? String(value).slice(0, 5) : ''
-}
-
 export default function TicketCard({ ticket }) {
   const { people, session, id } = ticket
   const backendReservations = Array.isArray(ticket.backendReservations)

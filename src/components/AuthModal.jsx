@@ -42,7 +42,6 @@ export default function AuthModal() {
   const forgotMethod = 'EMAIL'
   const [forgotIdentifier, setForgotIdentifier] = useState('')
   const [forgotStep, setForgotStep] = useState(1) // 1: kod göndər, 2: kodu və yeni şifrəni yaz
-  const [forgotInfo, setForgotInfo] = useState(null)
   const [resetCode, setResetCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
@@ -69,7 +68,6 @@ export default function AuthModal() {
     setLocalError('')
     if (mode !== 'forgot') {
       setForgotStep(1)
-      setForgotInfo(null)
       setResetCode('')
       setNewPassword('')
       setConfirmNewPassword('')
@@ -162,7 +160,6 @@ export default function AuthModal() {
         method: forgotMethod,
         identifier: forgotIdentifier.trim(),
       })
-      setForgotInfo(res)
       setForgotStep(2)
       setForgotSuccess(
         res?.message || 'Təsdiq kodu uğurla göndərildi.'

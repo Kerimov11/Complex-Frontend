@@ -611,7 +611,6 @@ export default function IdentityVerificationsPage() {
               )
             }
 
-            const tickets = Array.isArray(item.tickets) ? item.tickets : []
             return (
               <article
                 key={itemKey}
