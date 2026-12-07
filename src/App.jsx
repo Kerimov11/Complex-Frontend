@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { useAuth } from './auth/AuthContext'
 import { staffHomePath } from './utils/staffRoutes'
+import { pageTitleFor } from './utils/pageTitle'
 
 // Hər səhifə ayrıca fayl (chunk) kimi yüklənir: müştəri admin/könüllü panel kodunu yükləmir.
 const PricingPage = lazy(() => import('./pages/PricingPage'))
@@ -65,6 +66,7 @@ function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
+    document.title = pageTitleFor(pathname)
   }, [pathname])
   return null
 }

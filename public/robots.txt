@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /volunteer
+Disallow: /hesabim
+Disallow: /biletlerim
+Allow: /

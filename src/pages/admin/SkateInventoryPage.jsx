@@ -3,6 +3,7 @@ import AdminNotice from '../../components/admin/AdminNotice'
 import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import { formatNumber } from '../../components/admin/formatters'
 import { adminApi } from '../../services/api/adminApi'
+import { useEscapeKey } from '../../utils/useEscapeKey'
 
 const EMPTY_FORM = { size: '', quantity: '20' }
 
@@ -17,6 +18,7 @@ export default function SkateInventoryPage() {
 
   // Stok düzəliş modalı
   const [editingSkate, setEditingSkate] = useState(null)
+  useEscapeKey(Boolean(editingSkate), () => setEditingSkate(null))
   const [editForm, setEditForm] = useState({
     totalQuantity: '0',
     availableQuantity: '0',
@@ -260,7 +262,12 @@ export default function SkateInventoryPage() {
 
       {/* Düzəliş modalı */}
       {editingSkate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Konki stokunun düzəlişi"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        >
           <form
             onSubmit={handleSaveEdit}
             className="w-full max-w-md rounded-2xl border border-white/15 bg-night-950 p-6 shadow-2xl"

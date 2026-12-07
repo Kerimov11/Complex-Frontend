@@ -5,6 +5,14 @@ import App from './App'
 import { AuthProvider } from './auth/AuthContext'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { registerServiceWorker } from './utils/pwa'
+// Şriftlər saytın özündən verilir (Google Fonts yox): daha sürətli, məxfi və oflayn rejimdə də işləyir.
+import '@fontsource/ibm-plex-sans/400.css'
+import '@fontsource/ibm-plex-sans/500.css'
+import '@fontsource/ibm-plex-sans/600.css'
+import '@fontsource/ibm-plex-sans/700.css'
+import '@fontsource/montserrat/500.css'
+import '@fontsource/montserrat/600.css'
+import '@fontsource/montserrat/700.css'
 import './index.css'
 
 registerServiceWorker()

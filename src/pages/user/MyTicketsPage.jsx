@@ -8,6 +8,7 @@ import { formatDateAZ, pad, secondsToClock } from '../../utils/datetime'
 import { useInstallPrompt } from '../../utils/pwa'
 import { skateReservationCheck } from '../../utils/schedule'
 import { useRealtimeEvents } from '../../utils/realtime'
+import { useEscapeKey } from '../../utils/useEscapeKey'
 import { loadTicketsCache, saveTicketsCache } from '../../utils/ticketCache'
 import { downloadTicketImage, printTicketPdf, shareTicket } from '../../utils/ticketExport'
 
@@ -140,6 +141,10 @@ export default function MyTicketsPage() {
   }, [load])
 
   const offline = offlineSince !== null
+
+  // Pəncərələr Escape ilə bağlanır (geri qaytarma gedərkən yox).
+  useEscapeKey(Boolean(refundConfirm) && !refundingCode, () => setRefundConfirm(null))
+  useEscapeKey(Boolean(confirmState), () => setConfirmState(null))
 
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000)
@@ -758,10 +763,13 @@ export default function MyTicketsPage() {
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="refund-dialog-title"
           className="fixed inset-0 z-50 grid place-items-center bg-night-950/75 p-4 backdrop-blur-sm"
         >
           <div className="glass-strong w-full max-w-md rounded-xl border border-red-300/30 p-6">
-            <p className="font-display text-lg font-bold text-red-100">Bileti geri qaytar</p>
+            <p id="refund-dialog-title" className="font-display text-lg font-bold text-red-100">
+              Bileti geri qaytar
+            </p>
             <p className="mt-2 text-sm leading-relaxed text-frost/80">
               {Number(refundConfirm.ticket.paidAmount) > 0
                 ? 'Bilet ləğv olunacaq və ödənilmiş məbləğ geri qaytarılacaq.'
@@ -787,6 +795,7 @@ export default function MyTicketsPage() {
             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
               <button
                 type="button"
+                autoFocus
                 disabled={Boolean(refundingCode)}
                 onClick={() => setRefundConfirm(null)}
                 className="btn-ghost !py-2 text-xs disabled:opacity-50"
@@ -807,9 +816,14 @@ export default function MyTicketsPage() {
       )}
 
       {confirmState && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-night-950/75 p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="closing-dialog-title"
+          className="fixed inset-0 z-50 grid place-items-center bg-night-950/75 p-4 backdrop-blur-sm"
+        >
           <div className="glass-strong w-full max-w-md rounded-xl border border-amber-300/35 p-6">
-            <p className="font-display text-lg font-bold text-amber-100">
+            <p id="closing-dialog-title" className="font-display text-lg font-bold text-amber-100">
               Bağlanma xəbərdarlığı
             </p>
             <p className="mt-2 text-sm leading-relaxed text-frost/80">
@@ -818,6 +832,7 @@ export default function MyTicketsPage() {
             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
               <button
                 type="button"
+                autoFocus
                 onClick={() => setConfirmState(null)}
                 className="btn-ghost !py-2 text-xs"
               >

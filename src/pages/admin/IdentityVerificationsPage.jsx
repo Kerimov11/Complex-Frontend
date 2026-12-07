@@ -5,6 +5,7 @@ import { formatDate, formatDateTime } from '../../components/admin/formatters'
 import { identityReviewApi } from '../../services/api/identityReviewApi'
 import { formatDateAZ } from '../../utils/datetime'
 import { useRealtimeEvents } from '../../utils/realtime'
+import { useEscapeKey } from '../../utils/useEscapeKey'
 
 const FILTERS = [
   { key: 'PENDING_REVIEW', label: 'Təsdiq gözləyənlər' },
@@ -78,6 +79,7 @@ export default function IdentityVerificationsPage() {
   const [notice, setNotice] = useState('')
   const [rejectReasons, setRejectReasons] = useState({})
   const [zoomPhoto, setZoomPhoto] = useState('')
+  useEscapeKey(Boolean(zoomPhoto), () => setZoomPhoto(''))
 
   const showDateFilter = filter !== 'PENDING_REVIEW'
 
@@ -762,6 +764,9 @@ export default function IdentityVerificationsPage() {
       {zoomPhoto && (
         <div
           onClick={() => setZoomPhoto('')}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Şəklin böyüdülmüş görünüşü"
           className="fixed inset-0 z-50 grid place-items-center bg-night-950/85 p-4 backdrop-blur-sm"
         >
           <div

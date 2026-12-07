@@ -104,6 +104,21 @@ describe('MyTicketsPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('closes the refund dialog with Escape and focuses the safe button', async () => {
+    const user = userEvent.setup()
+    api.getMyTickets.mockResolvedValue([ticket()])
+
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'Bileti geri qaytar' }))
+    expect(screen.getByRole('dialog', { name: 'Bileti geri qaytar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Vaz keç' })).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(api.refundTicket).not.toHaveBeenCalled()
+  })
+
   it('does not offer a refund when the server says it is no longer possible', async () => {
     api.getMyTickets.mockResolvedValue([ticket({ canRefund: false })])
 
