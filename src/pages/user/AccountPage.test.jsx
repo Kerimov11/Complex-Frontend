@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,19 +15,19 @@ vi.mock('../../api/client', () => ({
     createFeedback: vi.fn(),
   },
 }))
-vi.mock('../../auth/AuthContext', () => ({
-  useAuth: () => ({
+// Real AuthContext kimi sabit obyekt: hər render-də yeni funksiya qaytarsaq effektlər sonsuz təkrarlanar.
+const AUTH = vi.hoisted(() => ({
     user: { username: 'demo', userId: 1 },
     isStaff: false,
     isAdmin: false,
     isCoordinator: false,
     isCashier: false,
     isVolunteer: false,
-    updateVerification: vi.fn(),
-    verifyIdentity: vi.fn(),
-    logout: vi.fn(),
-  }),
+    updateVerification: () => {},
+    verifyIdentity: () => {},
+    logout: () => {},
 }))
+vi.mock('../../auth/AuthContext', () => ({ useAuth: () => AUTH }))
 vi.mock('../../utils/realtime', () => ({ useRealtimeEvents: () => {} }))
 
 function renderPage() {
@@ -57,7 +57,8 @@ describe('AccountPage', () => {
     const user = userEvent.setup()
     renderPage()
 
-    expect(await screen.findByDisplayValue('demo@example.com')).toBeInTheDocument()
+    // Profil bir neçə dəfə render olunur, ona görə element hər dəfə təzədən axtarılır.
+    await waitFor(() => expect(screen.getByDisplayValue('demo@example.com')).toBeInTheDocument())
 
     await user.click(screen.getByRole('button', { name: /Bildirişlər/ }))
     await user.click(screen.getByRole('button', { name: /statistika/i }))
@@ -70,7 +71,6 @@ describe('AccountPage', () => {
 
   it('keeps the date of birth read-only once it is set', async () => {
     renderPage()
-    const dob = await screen.findByDisplayValue('1995-05-05')
-    expect(dob).toBeDisabled()
+    await waitFor(() => expect(screen.getByDisplayValue('1995-05-05')).toBeDisabled())
   })
 })

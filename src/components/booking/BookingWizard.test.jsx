@@ -13,16 +13,15 @@ vi.mock('../../api/client', () => ({
     calculateDiscount: vi.fn(),
   },
 }))
-vi.mock('../../auth/AuthContext', () => ({
-  useAuth: () => ({
+const AUTH = vi.hoisted(() => ({
     user: { username: 'demo', userId: 1, ageVerified: true, isAdult: true, identityConfirmed: true },
     isAuthenticated: true,
     isCustomer: true,
-    openAuth: vi.fn(),
-    verifyAge: vi.fn(),
-    verifyIdentity: vi.fn(),
-  }),
+    openAuth: () => {},
+    verifyAge: () => {},
+    verifyIdentity: () => {},
 }))
+vi.mock('../../auth/AuthContext', () => ({ useAuth: () => AUTH }))
 
 const baseQuote = {
   originalPrice: 20,
