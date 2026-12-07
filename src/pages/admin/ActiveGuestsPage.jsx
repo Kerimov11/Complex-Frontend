@@ -131,7 +131,13 @@ export default function ActiveGuestsPage() {
   }, [load])
 
   useRealtimeEvents(
-    ['TURNSTILE_CHECKIN', 'CASHIER_SCAN', 'SKATE_RETURNED', 'SKATE_HANDED_OUT'],
+    [
+      'TURNSTILE_CHECKIN',
+      'CASHIER_SCAN',
+      'SKATE_RETURNED',
+      'SKATE_HANDED_OUT',
+      'TICKET_REFUNDED',
+    ],
     () => {
       load(true)
     }

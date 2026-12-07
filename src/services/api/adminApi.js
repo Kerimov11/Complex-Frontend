@@ -47,6 +47,17 @@ export const adminApi = {
   getAuditLogs: (params = {}) =>
     request(`/api/admin/audit-logs${query(params)}`),
 
+  getPromoCodes: () => request('/api/admin/promo-codes'),
+  createPromoCode: (payload) =>
+    request('/api/admin/promo-codes', { method: 'POST', body: payload }),
+  setPromoCodeActive: (id, active) =>
+    request(`/api/admin/promo-codes/${id}/active`, {
+      method: 'PATCH',
+      body: { active },
+    }),
+  deletePromoCode: (id) =>
+    request(`/api/admin/promo-codes/${id}`, { method: 'DELETE' }),
+
   getStaff: (search) => request(`/api/admin/staff${query({ q: search })}`),
   createStaffMember: (payload) =>
     request('/api/admin/staff/create', { method: 'POST', body: payload }),

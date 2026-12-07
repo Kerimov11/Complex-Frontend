@@ -136,6 +136,7 @@ export default function AccountPage() {
       'SKATE_HANDED_OUT',
       'TURNSTILE_CHECKIN',
       'SKATE_RETURNED',
+      'TICKET_REFUNDED',
       'FEEDBACK_REPLIED',
     ],
     () => {

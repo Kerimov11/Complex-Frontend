@@ -48,6 +48,13 @@ export default function AdminSidebar() {
           icon: '₼',
         },
         {
+          to: '/admin/promo-codes',
+          label: 'Promo kodlar',
+          hint: 'Endirim kodları',
+          show: isAdmin,
+          icon: '🏷',
+        },
+        {
           to: '/admin/feedbacks',
           label: 'Müştəri rəyləri',
           hint: 'Geri dönüş və cavab',

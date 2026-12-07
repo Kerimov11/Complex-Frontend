@@ -30,6 +30,7 @@ const ActiveGuestsPage = lazy(() => import('./pages/admin/ActiveGuestsPage'))
 const FinancePage = lazy(() => import('./pages/admin/FinancePage'))
 const AdminFeedbacksPage = lazy(() => import('./pages/admin/AdminFeedbacksPage'))
 const AuditLogsPage = lazy(() => import('./pages/admin/AuditLogsPage'))
+const PromoCodesPage = lazy(() => import('./pages/admin/PromoCodesPage'))
 const VolunteerReservationsPage = lazy(() => import('./pages/volunteer/VolunteerReservationsPage'))
 const VolunteerInventoryPage = lazy(() => import('./pages/volunteer/VolunteerInventoryPage'))
 const VolunteerShiftsPage = lazy(() => import('./pages/volunteer/VolunteerShiftsPage'))
@@ -78,8 +79,23 @@ function StaffHome() {
 
 export default function App() {
   const { pathname } = useLocation()
-  const { isStaff, isAdmin, isCoordinator, isCashier, isVolunteer } = useAuth()
+  const { isAuthenticated, isStaff, isAdmin, isCoordinator, isCashier, isVolunteer } = useAuth()
   const showPublicFooter = !(isStaff && isStaffArea(pathname))
+
+  // Daxil olmuş müştərinin "Biletlərim" kodu boş vaxtda əvvəlcədən yüklənir (service worker onu keşləyir):
+  // arena girişində internet zəif olanda da səhifə və QR biletlər açılır.
+  useEffect(() => {
+    if (!isAuthenticated || isStaff) return undefined
+    const warm = () => {
+      import('./pages/user/MyTicketsPage').catch(() => {})
+    }
+    if ('requestIdleCallback' in window) {
+      const handle = window.requestIdleCallback(warm, { timeout: 5000 })
+      return () => window.cancelIdleCallback(handle)
+    }
+    const timer = setTimeout(warm, 3000)
+    return () => clearTimeout(timer)
+  }, [isAuthenticated, isStaff])
 
   // Staff accounts are confined to their management panels and their account page. Any other public route
   // redirects to the role-specific panel home.
@@ -199,6 +215,14 @@ export default function App() {
               element={
                 <ProtectedRoute roles={ADMIN}>
                   <AuditLogsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="promo-codes"
+              element={
+                <ProtectedRoute roles={ADMIN}>
+                  <PromoCodesPage />
                 </ProtectedRoute>
               }
             />

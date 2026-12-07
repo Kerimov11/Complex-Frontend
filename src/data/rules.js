@@ -72,7 +72,7 @@ export const ARENA_RULES = [
 export const EXTRA_TERMS = [
   {
     title: 'Ödənişin geri qaytarılması',
-    body: 'Sessiyanın başlanğıcından 10 dəqiqə ərzində zədə aldığınızda və ya buz üzərində hərəkət edə bilmədiyinizi bildirdiyinizdə ödəniş geri qaytarılır. Bu müddət bitdikdən sonra ödəniş geri qaytarılmır.',
+    body: 'Onlayn biletinizi buza girməzdən əvvəl istənilən vaxt «Biletlərim» bölməsindən geri qaytara bilərsiniz. Buza girişdən sonra da ilk 10 dəqiqə ərzində geri qaytarma mümkündür; bu müddət bitdikdən sonra ödəniş geri qaytarılmır.',
   },
   {
     title: 'Məsuliyyətin bölüşdürülməsi',

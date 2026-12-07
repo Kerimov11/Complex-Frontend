@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, SESSION_EXPIRED_EVENT } from '../api/client'
+import { clearTicketsCache } from '../utils/ticketCache'
 import { clearVoucher, loadLastVoucherRaw } from '../utils/voucher'
 
 const AUTH_KEY = 'ha_auth'
@@ -144,6 +145,7 @@ export function AuthProvider({ children }) {
   // Server 401 qaytardıqda (token bitib / parol dəyişib) sessiyanı təmizləyib giriş pəncərəsini açırıq.
   useEffect(() => {
     function onSessionExpired() {
+      clearTicketsCache()
       setAuth(null)
       setVerificationLoading(false)
       setMode('login')
@@ -241,6 +243,8 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore
     }
+    // Oflayn bilet nüsxəsi başqasının cihazında qalmasın.
+    clearTicketsCache()
     setAuth(null)
     setVerificationLoading(false)
     setOpen(false)

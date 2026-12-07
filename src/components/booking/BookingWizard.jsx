@@ -146,6 +146,11 @@ export default function BookingWizard({ onTicketChange }) {
   const [quote, setQuote] = useState(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
   const [quoteError, setQuoteError] = useState('')
+  // Promo kod: promoInput yazılan mətndir, promoCode isə server təsdiqləyib qiymətə tətbiq etdiyi koddur.
+  const [promoInput, setPromoInput] = useState('')
+  const [promoCode, setPromoCode] = useState('')
+  const [promoError, setPromoError] = useState('')
+  const [promoChecking, setPromoChecking] = useState(false)
   const sessionIdRef = useRef(null)
 
   useEffect(() => {
@@ -315,6 +320,7 @@ export default function BookingWizard({ onTicketChange }) {
           durationMinutes,
           quantity: qty,
           ...eligibility,
+          ...(promoCode ? { promoCode } : {}),
         })
         .then((data) => {
           if (!active) return
@@ -323,6 +329,12 @@ export default function BookingWizard({ onTicketChange }) {
         })
         .catch((err) => {
           if (!active) return
+          if (promoCode) {
+            // Tətbiq olunmuş promo kod artıq etibarsızdır (limit/müddət/hesab): onsuz yenidən hesablanır.
+            setPromoCode('')
+            setPromoError(err?.message || 'Promo kod tətbiq olunmadı.')
+            return
+          }
           setQuote(null)
           setQuoteError(err?.message || 'Qiymət alınmadı.')
           setQuoteLoading(false)
@@ -333,7 +345,59 @@ export default function BookingWizard({ onTicketChange }) {
       active = false
       clearTimeout(timer)
     }
-  }, [backendSession?.id, date, time, durationMinutes, qty, eligibility])
+  }, [backendSession?.id, date, time, durationMinutes, qty, eligibility, promoCode])
+
+  // Hesabdan çıxıldıqda promo kod saxlanmır (o yalnız daxil olmuş istifadəçi üçündür).
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setPromoCode('')
+      setPromoInput('')
+      setPromoError('')
+    }
+  }, [isAuthenticated])
+
+  async function applyPromo() {
+    const code = promoInput.trim()
+    if (!code || promoChecking) return
+    if (!isAuthenticated) {
+      openAuth('login')
+      return
+    }
+    if (!backendSession?.id) {
+      setPromoError('Əvvəlcə seans seçilməlidir.')
+      return
+    }
+    setPromoChecking(true)
+    setPromoError('')
+    try {
+      const data = await api.calculateDiscount({
+        sessionId: backendSession.id,
+        date,
+        startTime: time,
+        durationMinutes,
+        quantity: qty,
+        ...eligibility,
+        promoCode: code,
+      })
+      if (data?.promoApplied) {
+        setPromoCode(data.promoCode || code.toUpperCase())
+        setPromoInput('')
+      } else {
+        setPromoError(
+          'Bu promo kod hazırkı sifarişə tətbiq olunmadı: digər endirim daha sərfəlidir.'
+        )
+      }
+    } catch (err) {
+      setPromoError(err?.message || 'Promo kod yoxlanıla bilmədi.')
+    } finally {
+      setPromoChecking(false)
+    }
+  }
+
+  function removePromo() {
+    setPromoCode('')
+    setPromoError('')
+  }
 
   // Hər seans üçün ayrıca konki stoku.
   useEffect(() => {
@@ -890,6 +954,9 @@ export default function BookingWizard({ onTicketChange }) {
         shaheed: eligibility.shaheed,
         shaheedCount: eligibility.shaheedCount,
         shaheedVerified: eligibility.shaheedVerified,
+        // Yalnız qiymətə faktiki tətbiq olunmuş promo kod göndərilir (server qiyməti yenidən hesablayır).
+        promoCode:
+          promoCode && next.price?.appliedDiscountType === 'PROMO' ? promoCode : undefined,
       })
 
       if (!paymentRecord?.transactionId) {
@@ -1858,6 +1925,67 @@ export default function BookingWizard({ onTicketChange }) {
                     )}
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-frost/45">
+                  Promo kod
+                </p>
+                {promoCode ? (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-bold text-emerald-200">{promoCode}</span>
+                    <span
+                      className={
+                        quote?.promoApplied ? 'font-semibold text-emerald-200' : 'font-semibold text-amber-200'
+                      }
+                    >
+                      {quote?.promoApplied ? 'Tətbiq olundu' : 'Tətbiq olunmadı'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={removePromo}
+                      className="font-bold text-frost/60 underline underline-offset-2 hover:text-white"
+                    >
+                      Sil
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          applyPromo()
+                        }
+                      }}
+                      maxLength={40}
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="Promo kodu daxil edin"
+                      aria-label="Promo kod"
+                      className="min-w-0 flex-1 rounded-xl border border-white/15 bg-night-900/80 px-3 py-2 text-base uppercase tracking-wider text-white placeholder-frost/30 outline-none focus:border-ice-300/60 sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={applyPromo}
+                      disabled={!promoInput.trim() || promoChecking}
+                      className="btn-ghost shrink-0 !px-3.5 !py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {promoChecking ? '…' : 'Tətbiq et'}
+                    </button>
+                  </div>
+                )}
+                {!isAuthenticated && (
+                  <p className="mt-2 text-[11px] text-frost/45">
+                    Promo kodu istifadə etmək üçün hesabınıza daxil olun.
+                  </p>
+                )}
+                {promoError && (
+                  <p className="mt-2 text-xs font-semibold text-amber-200">{promoError}</p>
+                )}
               </div>
 
               <div className="mt-5 border-t border-dashed border-white/20 pt-4">

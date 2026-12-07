@@ -1,0 +1,34 @@
+{
+  "id": "/",
+  "name": "HƏİKK Buz Arenası",
+  "short_name": "Buz Arenası",
+  "description": "Heydər Əliyev İdman və Konsert Kompleksi Buz Arenası: bilet, QR kod və konki rezervasiyası.",
+  "lang": "az",
+  "dir": "ltr",
+  "start_url": "/biletlerim",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "categories": ["sports", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Biletlərim",
+      "short_name": "Biletlərim",
+      "url": "/biletlerim",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bilet al",
+      "short_name": "Bilet al",
+      "url": "/bilet",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

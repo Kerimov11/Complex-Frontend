@@ -191,11 +191,13 @@ export const api = {
   getActiveDiscounts: () =>
     request(ENDPOINTS.discountsActive, { auth: false }),
 
+  // Qiymət hesablaması açıqdır (giriş tələb etmir). Promo kod isə yalnız daxil olmuş istifadəçi üçündür,
+  // ona görə yalnız promoCode göndəriləndə token da əlavə olunur.
   calculateDiscount: (payload) =>
     request(ENDPOINTS.discountsApply, {
       method: 'POST',
       body: payload,
-      auth: false,
+      auth: Boolean(payload?.promoCode),
     }),
 
   createReservation: (payload) =>
@@ -282,6 +284,9 @@ export const api = {
 
   returnTicketSkates: (ticketCode) =>
     request(ENDPOINTS.returnTicketSkates(ticketCode), { method: 'POST' }),
+
+  refundTicket: (ticketCode) =>
+    request(ENDPOINTS.refundTicket(ticketCode), { method: 'POST' }),
 
   createPayment: (payload) =>
     request(ENDPOINTS.createPayment, {

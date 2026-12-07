@@ -36,6 +36,14 @@ export default function PaymentCard({ payment, busy, onChange }) {
                   ? 'Kart'
                   : 'Gateway'}
             </span>
+            {payment.promoCode && (
+              <span
+                className="rounded-md border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-200"
+                title="Bu sifarişə tətbiq olunmuş promo kod"
+              >
+                {`🏷 ${payment.promoCode} (−${formatMoney(payment.promoDiscountAmount)})`}
+              </span>
+            )}
           </div>
         </div>
         <span className={`chip border !py-1 text-[10px] uppercase ${meta.className}`}>
@@ -48,6 +56,9 @@ export default function PaymentCard({ payment, busy, onChange }) {
         <Info label="Tarix" value={formatDateTime(payment.paymentDate)} />
         <Info label="Müştəri" value={payment.customerName || '—'} />
         <Info label="Kassir" value={payment.cashierUsername || '—'} />
+        {payment.refundedAt && (
+          <Info label="Geri qaytarılma tarixi" value={formatDateTime(payment.refundedAt)} />
+        )}
         <div className="sm:col-span-2">
           <dt className="text-frost/40">Transaction ID</dt>
           <dd className="break-all font-mono text-[11px] text-ice-200">
@@ -56,28 +67,31 @@ export default function PaymentCard({ payment, busy, onChange }) {
         </div>
       </dl>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
-        {payment.status !== 'SUCCESS' && (
-          <button
-            type="button"
-            onClick={() => onChange(payment, 'SUCCESS')}
-            disabled={busy}
-            className="btn-primary !px-4 !py-2 text-xs uppercase disabled:opacity-50"
-          >
-            {busy ? '…' : 'Təsdiqlə'}
-          </button>
-        )}
-        {payment.status !== 'FAILED' && (
-          <button
-            type="button"
-            onClick={() => onChange(payment, 'FAILED')}
-            disabled={busy}
-            className="rounded-xl border border-red-300/30 bg-red-500/10 px-4 py-2 text-xs font-bold uppercase text-red-200 transition-colors hover:bg-red-500/20 disabled:opacity-50"
-          >
-            {busy ? '…' : 'Uğursuz et'}
-          </button>
-        )}
-      </div>
+      {/* Geri qaytarılmış ödəniş bu ekrandan dəyişdirilmir: bilet artıq ləğv olunub, seans yeri və stok qaytarılıb. */}
+      {payment.status !== 'REFUNDED' && (
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+          {payment.status !== 'SUCCESS' && (
+            <button
+              type="button"
+              onClick={() => onChange(payment, 'SUCCESS')}
+              disabled={busy}
+              className="btn-primary !px-4 !py-2 text-xs uppercase disabled:opacity-50"
+            >
+              {busy ? '…' : 'Təsdiqlə'}
+            </button>
+          )}
+          {payment.status !== 'FAILED' && (
+            <button
+              type="button"
+              onClick={() => onChange(payment, 'FAILED')}
+              disabled={busy}
+              className="rounded-xl border border-red-300/30 bg-red-500/10 px-4 py-2 text-xs font-bold uppercase text-red-200 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+            >
+              {busy ? '…' : 'Uğursuz et'}
+            </button>
+          )}
+        </div>
+      )}
     </article>
   )
 }

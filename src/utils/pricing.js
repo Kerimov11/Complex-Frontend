@@ -35,6 +35,7 @@ const DISCOUNT_KEYS = {
   GROUP: 'group',
   STUDENT: 'student',
   SUNDAY_MORNING: 'sunday',
+  PROMO: 'promo',
   NONE: 'none',
 }
 

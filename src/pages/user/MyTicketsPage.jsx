@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom'
 import QrCode from '../../components/booking/QrCode'
 import SectionTitle from '../../components/SectionTitle'
 import { api } from '../../api/client'
+import { useAuth } from '../../auth/AuthContext'
 import { formatDateAZ, pad, secondsToClock } from '../../utils/datetime'
+import { useInstallPrompt } from '../../utils/pwa'
 import { skateReservationCheck } from '../../utils/schedule'
 import { useRealtimeEvents } from '../../utils/realtime'
+import { loadTicketsCache, saveTicketsCache } from '../../utils/ticketCache'
 import { downloadTicketImage, printTicketPdf, shareTicket } from '../../utils/ticketExport'
 
 const STATUS_STYLE = {
@@ -42,6 +45,17 @@ function ticketSecondsLeft(ticket, now, fetchedAt) {
   return Math.max(0, Math.floor((end - now) / 1000))
 }
 
+function clockLabel(value) {
+  if (!value) return '—'
+  const d = new Date(value)
+  return Number.isFinite(d.getTime()) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '—'
+}
+
+function moneyLabel(value) {
+  const n = Number(value)
+  return Number.isFinite(n) ? `${(Math.round(n * 100) / 100).toFixed(2)} AZN` : '—'
+}
+
 function isSessionDurationFinished(ticket, currentNow) {
   if (ticket?.skateReturned) return true
   if (ticket?.canReturnSkates) return true
@@ -63,11 +77,17 @@ function getSessionRemainingMinutes(ticket, currentNow) {
 }
 
 export default function MyTicketsPage() {
+  const { user } = useAuth()
+  const username = user?.username || ''
+  const { canInstall, promptInstall } = useInstallPrompt()
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [ticketErrors, setTicketErrors] = useState({})
   const [confirmState, setConfirmState] = useState(null)
+  const [refundConfirm, setRefundConfirm] = useState(null)
+  const [refundingCode, setRefundingCode] = useState(null)
+  const [offlineSince, setOfflineSince] = useState(null)
   const [success, setSuccess] = useState('')
   const [busyCode, setBusyCode] = useState(null)
   const [returningCode, setReturningCode] = useState(null)
@@ -83,14 +103,25 @@ export default function MyTicketsPage() {
     setError('')
     try {
       const list = await api.getMyTickets()
-      setTickets(Array.isArray(list) ? list : [])
+      const next = Array.isArray(list) ? list : []
+      setTickets(next)
       setFetchedAt(Date.now())
+      setOfflineSince(null)
+      saveTicketsCache(username, next)
     } catch (err) {
-      setError(err?.message || 'Bilet tarixçəsi yüklənmədi.')
+      // Serverə çatmaq mümkün deyilsə (status 0) son uğurlu nüsxəni göstəririk: QR kodlar oflayn da açılır.
+      const cached = err?.status === 0 ? loadTicketsCache(username) : null
+      if (cached) {
+        setTickets(cached.tickets)
+        setFetchedAt(Date.now())
+        setOfflineSince(cached.savedAt || Date.now())
+      } else {
+        setError(err?.message || 'Bilet tarixçəsi yüklənmədi.')
+      }
     } finally {
       if (!silent) setLoading(false)
     }
-  }, [])
+  }, [username])
 
   useEffect(() => {
     load()
@@ -99,12 +130,16 @@ export default function MyTicketsPage() {
       if (!document.hidden) load(true)
     }
     window.addEventListener('focus', onFocus)
+    window.addEventListener('online', onFocus)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('online', onFocus)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [load])
+
+  const offline = offlineSince !== null
 
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000)
@@ -146,6 +181,7 @@ export default function MyTicketsPage() {
       'SKATE_HANDED_OUT',
       'TURNSTILE_CHECKIN',
       'SKATE_RETURNED',
+      'TICKET_REFUNDED',
     ],
     () => {
       load(true)
@@ -213,6 +249,27 @@ export default function MyTicketsPage() {
       setTicketErrors((prev) => ({ ...prev, [code]: msg }))
     } finally {
       setReturningCode(null)
+    }
+  }
+
+  async function handleRefund(ticket) {
+    if (refundingCode) return
+    const code = ticket.ticketCode
+    setRefundingCode(code)
+    setError('')
+    setSuccess('')
+    try {
+      const result = await api.refundTicket(code)
+      setRefundConfirm(null)
+      setSuccess(result?.message || 'Bilet geri qaytarıldı.')
+      await load(true)
+    } catch (err) {
+      // Pəncərə açıq qalır və səbəbi göstərir (məs. girişdən 10 dəqiqə keçib); siyahı yenilənir.
+      const msg = err?.message || 'Bileti geri qaytarmaq mümkün olmadı.'
+      setRefundConfirm((prev) => (prev ? { ...prev, error: msg } : prev))
+      await load(true)
+    } finally {
+      setRefundingCode(null)
     }
   }
 
@@ -293,6 +350,15 @@ export default function MyTicketsPage() {
             placeholder="Bilet kodu, tarix və ya razmer..."
             className="w-full rounded-xl border border-white/15 bg-night-900/70 px-3.5 py-2 text-base text-white placeholder-frost/40 outline-none focus:border-ice-300/50 sm:w-60 sm:text-xs"
           />
+          {canInstall && (
+            <button
+              type="button"
+              onClick={promptInstall}
+              className="btn-ghost flex-1 py-2.5 sm:flex-none"
+            >
+              📲 Tətbiq kimi quraşdır
+            </button>
+          )}
           <button type="button" onClick={() => load()} className="btn-ghost flex-1 py-2.5 sm:flex-none">
             Yenilə
           </button>
@@ -302,6 +368,18 @@ export default function MyTicketsPage() {
         </div>
       </div>
 
+      {offline && (
+        <div
+          role="status"
+          className="mt-5 rounded-lg border border-amber-300/35 bg-amber-400/10 px-4 py-3 text-sm leading-relaxed text-amber-100"
+        >
+          <b>Oflayn rejimdəsiniz.</b>{' '}
+          <span>
+            QR biletləriniz bu cihazda saxlanılıb və internet olmadan da açılır. Konki rezervasiyası və geri qaytarma üçün internet lazımdır.
+          </span>{' '}
+          <span className="text-amber-100/75">{`Son yenilənmə: ${dateTimeLabel(offlineSince)}`}</span>
+        </div>
+      )}
       {error && (
         <div className="mt-5 rounded-lg border border-red-300/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
           {error}
@@ -341,9 +419,12 @@ export default function MyTicketsPage() {
             const canActivate = Boolean(ticket.canActivate) && attemptsLeft > 0
             const statusStyle = STATUS_STYLE[ticket.status] || STATUS_STYLE.EXPIRED
             const isBooking = ticket.source === 'BOOKING'
-            const isPendingReview = isBooking && ticket.identityReviewStatus === 'PENDING_REVIEW'
+            // Ləğv olunmuş (məs. geri qaytarılmış) bilet üçün təsdiq/aktivləşdirmə göstərişləri və QR ixracı göstərilmir.
+            const isClosed = ticket.status === 'CANCELLED'
+            const isPendingReview =
+              isBooking && !isClosed && ticket.identityReviewStatus === 'PENDING_REVIEW'
             const canExportTicket =
-              !isPendingReview && ticket.identityReviewStatus !== 'REJECTED'
+              !isClosed && !isPendingReview && ticket.identityReviewStatus !== 'REJECTED'
 
             return (
               <article
@@ -379,7 +460,9 @@ export default function MyTicketsPage() {
                         className={
                           isPendingReview
                             ? 'blur-md select-none pointer-events-none opacity-25 transition-all duration-300'
-                            : 'transition-all duration-300'
+                            : isClosed
+                              ? 'select-none pointer-events-none opacity-20 grayscale transition-all duration-300'
+                              : 'transition-all duration-300'
                         }
                       >
                         <QrCode value={ticket.qrCode || ticket.ticketCode} className="h-24 w-24" />
@@ -465,7 +548,7 @@ export default function MyTicketsPage() {
                       </div>
                     )}
 
-                    {isBooking && ticket.identityReviewStatus === 'PENDING_REVIEW' && (
+                    {isPendingReview && (
                       <div className="rounded-xl border border-amber-300/35 bg-amber-400/12 px-3 py-2.5 text-xs leading-relaxed text-amber-100">
                         <b>Təsdiq gözləyir:</b> Bilet və təqdim olunan sənəd/foto məlumatlarınız kassir tərəfindən yoxlanılır və biletiniz ən qısa müddətdə təsdiqlənəcək.
                       </div>
@@ -486,7 +569,7 @@ export default function MyTicketsPage() {
                       </div>
                     )}
 
-                    {isBooking && !ticket.skateHandedOut && (
+                    {isBooking && !isClosed && !ticket.skateHandedOut && (
                       <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
                         <div className="flex items-center justify-between gap-3 text-xs">
                           <span className="text-frost/55">Aktivləşdirmə cəhdi</span>
@@ -509,7 +592,7 @@ export default function MyTicketsPage() {
                       </div>
                     )}
 
-                    {isPendingReview ? (
+                    {isClosed ? null : isPendingReview ? (
                       <p className="rounded-xl border border-amber-300/25 bg-amber-400/10 px-3 py-2.5 text-xs text-amber-100">
                         Biletiniz kassir tərəfindən təsdiqləndikdən sonra konki rezervasiyası aktivləşdirilə bilər.
                       </p>
@@ -609,6 +692,32 @@ export default function MyTicketsPage() {
                           : 'Bu bilet üçün 2 aktivləşdirmə cəhdi istifadə olunub.'}
                       </p>
                     ) : null}
+
+                    {isBooking && ticket.canRefund && !offline && (
+                      <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+                        <p className="text-[11px] leading-relaxed text-frost/60">
+                          {ticket.refundDeadline
+                            ? `Geri qaytarma ${clockLabel(ticket.refundDeadline)}-dək mümkündür`
+                            : 'Buza girməzdən əvvəl istənilən vaxt geri qaytara bilərsiniz.'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setRefundConfirm({ ticket, error: '' })}
+                          className="mt-2 w-full rounded-lg border border-red-300/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-100 transition-colors hover:bg-red-500/20"
+                        >
+                          Bileti geri qaytar
+                        </button>
+                      </div>
+                    )}
+
+                    {isBooking && ticket.refunded && ticket.identityReviewStatus !== 'REJECTED' && (
+                      <div className="rounded-xl border border-emerald-300/25 bg-emerald-400/10 px-3 py-2.5 text-xs text-emerald-100">
+                        <b>Ödəniş geri qaytarılıb</b>
+                        <p className="mt-0.5 text-[11px] text-emerald-100/75">
+                          {`Geri qaytarılan məbləğ: ${moneyLabel(ticket.paidAmount)}`}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>
@@ -643,6 +752,58 @@ export default function MyTicketsPage() {
           </div>
         )}
         </>
+      )}
+
+      {refundConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 grid place-items-center bg-night-950/75 p-4 backdrop-blur-sm"
+        >
+          <div className="glass-strong w-full max-w-md rounded-xl border border-red-300/30 p-6">
+            <p className="font-display text-lg font-bold text-red-100">Bileti geri qaytar</p>
+            <p className="mt-2 text-sm leading-relaxed text-frost/80">
+              {Number(refundConfirm.ticket.paidAmount) > 0
+                ? 'Bilet ləğv olunacaq və ödənilmiş məbləğ geri qaytarılacaq.'
+                : 'Pulsuz bilet ləğv olunacaq.'}
+            </p>
+            {Number(refundConfirm.ticket.paidAmount) > 0 && (
+              <p className="mt-3 flex items-center justify-between rounded-lg bg-white/[0.05] px-3 py-2 text-sm">
+                <span className="text-frost/65">Geri qaytarılacaq məbləğ</span>
+                <b className="text-white">{moneyLabel(refundConfirm.ticket.paidAmount)}</b>
+              </p>
+            )}
+            {refundConfirm.ticket.skateHandedOut && (
+              <p className="mt-3 text-xs leading-relaxed text-amber-100">
+                Konkini artıq təhvil almısınızsa, onu könüllü heyətinə qaytarın.
+              </p>
+            )}
+            <p className="mt-3 text-xs text-frost/55">Bu əməliyyatı geri almaq mümkün deyil.</p>
+            {refundConfirm.error && (
+              <p className="mt-3 rounded-lg border border-red-400/35 bg-red-500/12 px-3 py-2 text-xs font-semibold text-red-100">
+                {refundConfirm.error}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={Boolean(refundingCode)}
+                onClick={() => setRefundConfirm(null)}
+                className="btn-ghost !py-2 text-xs disabled:opacity-50"
+              >
+                Vaz keç
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(refundingCode)}
+                onClick={() => handleRefund(refundConfirm.ticket)}
+                className="rounded-xl border border-red-300/40 bg-red-500/20 px-4 py-2 text-xs font-bold text-red-50 transition-colors hover:bg-red-500/35 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {refundingCode ? 'Geri qaytarılır…' : 'Bəli, geri qaytar'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {confirmState && (

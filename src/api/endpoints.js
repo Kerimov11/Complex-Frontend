@@ -59,6 +59,8 @@ export const ENDPOINTS = {
     `/api/customer/reservations/${encodeURIComponent(ticketCode)}/activate`,
   returnTicketSkates: (ticketCode) =>
     `/api/tickets/${encodeURIComponent(ticketCode)}/return-skates`,
+  refundTicket: (ticketCode) =>
+    `/api/tickets/${encodeURIComponent(ticketCode)}/refund`,
   createPayment: '/api/payments/checkout',
   payPayment: (transactionId) =>
     `/api/payments/${encodeURIComponent(transactionId)}/pay`,

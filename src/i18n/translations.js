@@ -4,6 +4,8 @@
  * and Admin / Coordinator / Cashier / Volunteer panels.
  */
 
+import { EXTRA_EXACT, EXTRA_PATTERNS } from './translations.extra'
+
 export const LANGUAGES = [
   { code: 'az', label: 'AZ', fullLabel: 'Azərbaycan' },
   { code: 'en', label: 'EN', fullLabel: 'English' },
@@ -1414,6 +1416,11 @@ export const EXACT_MAP = {
   ],
 }
 
+// Geri qaytarma / promo kod / oflayn rejim mətnləri ayrıca faylda saxlanılır. Mövcud tərcümələr əzilmir.
+for (const [key, value] of Object.entries(EXTRA_EXACT)) {
+  if (!(key in EXACT_MAP)) EXACT_MAP[key] = value
+}
+
 // Month & Day replacements for date strings
 const MONTHS_EN = {
   yanvar: 'January',
@@ -1773,6 +1780,8 @@ const PATTERNS = [
     ru: (_, m) => `Опоздание +${m} мин`,
   },
 ]
+
+PATTERNS.push(...EXTRA_PATTERNS)
 
 export function translateString(raw, lang) {
   if (!raw || lang === 'az') return raw
