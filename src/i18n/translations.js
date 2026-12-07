@@ -5,12 +5,9 @@
  */
 
 import { EXTRA_EXACT, EXTRA_PATTERNS } from './translations.extra'
+import { SERVER_EXACT } from './translations.server'
 
-export const LANGUAGES = [
-  { code: 'az', label: 'AZ', fullLabel: 'Azərbaycan' },
-  { code: 'en', label: 'EN', fullLabel: 'English' },
-  { code: 'ru', label: 'RU', fullLabel: 'Русский' },
-]
+export { LANGUAGES } from './languages'
 
 // Exact phrase dictionary: [English, Russian]
 export const EXACT_MAP = {
@@ -1411,7 +1408,7 @@ export const EXACT_MAP = {
 }
 
 // Geri qaytarma / promo kod / oflayn rejim mətnləri ayrıca faylda saxlanılır. Mövcud tərcümələr əzilmir.
-for (const [key, value] of Object.entries(EXTRA_EXACT)) {
+for (const [key, value] of Object.entries({ ...EXTRA_EXACT, ...SERVER_EXACT })) {
   if (!(key in EXACT_MAP)) EXACT_MAP[key] = value
 }
 

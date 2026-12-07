@@ -1,7 +1,26 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { LANGUAGES, translateString } from './translations';
+import { LANGUAGES } from './languages';
 
 const LANG_STORAGE_KEY = 'ha_ice_lang';
+
+// Böyük lüğət (EN + RU) ayrıca fayl kimi yalnız EN/RU seçiləndə yüklənir; AZ istifadəçiləri onu yükləmir.
+let translateString = null;
+let translatorPromise = null;
+
+function loadTranslator() {
+  if (!translatorPromise) {
+    translatorPromise = import('./translations').then((mod) => {
+      translateString = mod.translateString;
+      return translateString;
+    });
+  }
+  return translatorPromise;
+}
+
+function translateTo(text, lang) {
+  if (lang === 'az' || !translateString) return text;
+  return translateString(text, lang);
+}
 
 const LanguageContext = createContext({
   lang: 'az',
@@ -41,7 +60,7 @@ function translateTextNode(node, lang) {
     entry.orig = currentVal;
   }
 
-  const target = lang === 'az' ? entry.orig : translateString(entry.orig, lang);
+  const target = translateTo(entry.orig, lang);
   entry.lastWritten = target;
   if (node.nodeValue !== target) {
     node.nodeValue = target;
@@ -70,7 +89,7 @@ function translateElementAttrs(el, lang) {
       entry.orig = currentVal;
     }
 
-    const target = lang === 'az' ? entry.orig : translateString(entry.orig, lang);
+    const target = translateTo(entry.orig, lang);
     entry.lastWritten = target;
     if (currentVal !== target) {
       el.setAttribute(attr, target);
@@ -165,12 +184,17 @@ export function LanguageProvider({ children }) {
     [applyAll]
   );
 
+  // Lüğət yüklənəndə t() istifadə edən komponentlər yenidən render olunsun.
+  const [translatorReady, setTranslatorReady] = useState(() => Boolean(translateString));
+
   const t = useCallback(
     (str) => {
       if (!str || typeof str !== 'string') return str;
-      return translateString(str, lang);
+      return translateTo(str, lang);
     },
-    [lang]
+    // translatorReady dəyişəndə t yenilənməlidir (lüğət sonradan yüklənir).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang, translatorReady]
   );
 
   // Apply translation to the entire document whenever language changes
@@ -178,7 +202,22 @@ export function LanguageProvider({ children }) {
     document.documentElement.lang = lang;
     applyAll(lang);
     const timer = setTimeout(() => applyAll(langRef.current), 60);
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    if (lang !== 'az' && !translateString) {
+      loadTranslator()
+        .then(() => {
+          if (cancelled) return;
+          setTranslatorReady(true);
+          applyAll(langRef.current);
+        })
+        .catch(() => {
+          // Lüğət yüklənə bilmədisə (məs. oflayn), mətnlər Azərbaycanca qalır.
+        });
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [lang, applyAll]);
 
   // Observe DOM mutations (route changes, modals, dynamic data, toasts)

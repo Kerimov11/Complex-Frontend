@@ -25,6 +25,13 @@ describe('translateString', () => {
     expect(translateString('Vaz keç', 'en')).toBe(EXACT_MAP['Vaz keç'][0])
   })
 
+  it('translates backend error messages shown in error boxes', () => {
+    expect(translateString('Bu biletin ödənişi artıq geri qaytarılıb.', 'en')).toBe(
+      'The payment for this ticket has already been refunded.'
+    )
+    expect(translateString('Cari şifrə yanlışdır.', 'ru')).toBe('Текущий пароль неверен.')
+  })
+
   it('leaves unknown text as is', () => {
     expect(translateString('Tamamilə naməlum cümlə', 'en')).toBe('Tamamilə naməlum cümlə')
   })
