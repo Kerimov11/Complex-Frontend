@@ -5,6 +5,7 @@ import AppHeader, { isStaffArea } from './components/AppHeader'
 import Footer from './components/Footer'
 import AuthModal from './components/AuthModal'
 import ErrorBoundary from './components/ErrorBoundary'
+import ServerWakeBanner from './components/ServerWakeBanner'
 import HomePage from './pages/HomePage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { useAuth } from './auth/AuthContext'
@@ -373,6 +374,7 @@ export default function App() {
         <Footer />
       )}
       <AuthModal />
+      <ServerWakeBanner />
     </div>
   )
 }

@@ -44,6 +44,22 @@ export const EXTRA_EXACT = {
       'Ваши QR-билеты сохранены на этом устройстве и открываются без интернета. Для брони коньков и возврата нужен интернет.',
     ],
 
+  // Server oyanır bildirişi
+  'Server oyanır…': ['Server is waking up…', 'Сервер просыпается…'],
+  'Bir müddət istifadə olunmayanda server yatır və oyanması 1–3 dəqiqə çəkə bilər. Səhifəni bağlamayın, məlumat avtomatik yüklənəcək.':
+    [
+      'The server sleeps after a period of inactivity and can take 1–3 minutes to wake up. Keep the page open; the data will load automatically.',
+      'После простоя сервер засыпает, и пробуждение может занять 1–3 минуты. Не закрывайте страницу, данные загрузятся автоматически.',
+    ],
+  'Server cavab vermədi. Server yuxudan oyanırsa bu 1–3 dəqiqə çəkə bilər; bir az sonra yenidən cəhd edin.': [
+    'The server did not respond. If it is waking up this can take 1–3 minutes; please try again shortly.',
+    'Сервер не ответил. Если он просыпается, это может занять 1–3 минуты; повторите попытку чуть позже.',
+  ],
+  'Sistemlə əlaqə yoxdur. Bir az sonra yenidən cəhd edin.': [
+    'No connection to the system. Please try again shortly.',
+    'Нет связи с системой. Повторите попытку чуть позже.',
+  ],
+
   // Qaydalar səhifəsi
   'Onlayn biletinizi buza girməzdən əvvəl istənilən vaxt «Biletlərim» bölməsindən geri qaytara bilərsiniz. Buza girişdən sonra da ilk 10 dəqiqə ərzində geri qaytarma mümkündür; bu müddət bitdikdən sonra ödəniş geri qaytarılmır.':
     [

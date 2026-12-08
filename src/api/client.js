@@ -61,6 +61,74 @@ function extractMessage(data, status) {
   return `Sorğu uğursuz oldu (${status}).`
 }
 
+// Render-in pulsuz planında backend 15 dəqiqə sorğusuz qalanda yatır və oyanması 1–3 dəqiqə çəkir.
+// Oxuma (GET) sorğuları bu müddətdə avtomatik təkrarlanır; dəyişiklik edən sorğular (ödəniş, POST və s.)
+// iki dəfə icra olunmasın deyə təkrarlanmır. Testlər bu dəyərləri dəyişə bilir.
+export const requestConfig = {
+  attemptTimeoutMs: 60000,
+  retryDelaysMs: [3000, 8000, 15000],
+  slowNoticeMs: 6000,
+}
+
+const RETRYABLE_STATUSES = new Set([502, 503, 504])
+
+// Sorğu uzun çəkəndə "server oyanır" bildirişi göstərilsin deyə (ServerWakeBanner dinləyir).
+export const SERVER_WAKE_EVENT = 'ha:server-wake'
+let slowRequestCount = 0
+
+function changeSlowRequests(delta) {
+  slowRequestCount = Math.max(0, slowRequestCount + delta)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent(SERVER_WAKE_EVENT, { detail: { waking: slowRequestCount > 0 } })
+    )
+  }
+}
+
+function isOffline() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false
+}
+
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer)
+        reject(new DOMException('Aborted', 'AbortError'))
+      },
+      { once: true }
+    )
+  })
+}
+
+/** Tək cəhd: zaman limiti ilə fetch. Şəbəkə xətası və ya limit dolanda ApiError(status 0) atır. */
+async function fetchOnce(url, init, signal) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), requestConfig.attemptTimeoutMs)
+  const onAbort = () => controller.abort()
+  if (signal) {
+    if (signal.aborted) controller.abort()
+    else signal.addEventListener('abort', onAbort, { once: true })
+  }
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } catch (error) {
+    if (error?.name === 'AbortError' && signal?.aborted) throw error
+    throw new ApiError(
+      error?.name === 'AbortError'
+        ? 'Server cavab vermədi. Server yuxudan oyanırsa bu 1–3 dəqiqə çəkə bilər; bir az sonra yenidən cəhd edin.'
+        : 'Sistemlə əlaqə yoxdur. Bir az sonra yenidən cəhd edin.',
+      0,
+      null
+    )
+  } finally {
+    clearTimeout(timeoutId)
+    if (signal) signal.removeEventListener('abort', onAbort)
+  }
+}
+
 async function request(path, options = {}) {
   const {
     method = 'GET',
@@ -75,41 +143,44 @@ async function request(path, options = {}) {
   const token = auth ? getToken() : ''
   if (token) headers.Authorization = `Bearer ${token}`
 
-  // Şəbəkə cavab verməzsə sorğunu 60 saniyədən sonra dayandırırıq (Render free-tier oyanma vaxtı üçün).
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 60000)
-  const onAbort = () => controller.abort()
-  if (signal) {
-    if (signal.aborted) controller.abort()
-    else signal.addEventListener('abort', onAbort, { once: true })
+  const init = {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: 'no-store',
   }
+  const canRetry = method === 'GET'
+  const maxAttempts = canRetry ? requestConfig.retryDelaysMs.length + 1 : 1
+
+  let markedSlow = false
+  const slowTimer = setTimeout(() => {
+    markedSlow = true
+    changeSlowRequests(1)
+  }, requestConfig.slowNoticeMs)
 
   let res
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-  } catch (error) {
-    if (error?.name === 'AbortError') {
-      if (signal?.aborted) throw error
-      throw new ApiError(
-        'Sistem cavab vermədi. Bir az sonra yenidən cəhd edin.',
-        0,
-        null
-      )
+    for (let attempt = 0; ; attempt += 1) {
+      const lastAttempt = attempt >= maxAttempts - 1
+      try {
+        res = await fetchOnce(`${BASE_URL}${path}`, init, signal)
+      } catch (error) {
+        // İnternet ümumiyyətlə yoxdursa gözləməyin mənası yoxdur (məs. "Biletlərim" oflayn nüsxəni göstərir).
+        if (error instanceof ApiError && !lastAttempt && !isOffline()) {
+          await sleep(requestConfig.retryDelaysMs[attempt], signal)
+          continue
+        }
+        throw error
+      }
+      if (RETRYABLE_STATUSES.has(res.status) && !lastAttempt) {
+        await sleep(requestConfig.retryDelaysMs[attempt], signal)
+        continue
+      }
+      break
     }
-    throw new ApiError(
-      'Sistemlə əlaqə yoxdur. Bir az sonra yenidən cəhd edin.',
-      0,
-      null
-    )
   } finally {
-    clearTimeout(timeoutId)
-    if (signal) signal.removeEventListener('abort', onAbort)
+    clearTimeout(slowTimer)
+    if (markedSlow) changeSlowRequests(-1)
   }
 
   const contentType = res.headers.get('content-type') || ''
@@ -131,6 +202,15 @@ async function request(path, options = {}) {
   }
 
   return data
+}
+
+/**
+ * Sayt açılan kimi backend-ə yüngül sorğu göndərir ki, yatıbsa istifadəçi səhifəyə baxarkən oyanmağa başlasın.
+ * Nəticə gözlənilmir və xəta göstərilmir.
+ */
+export function wakeBackend() {
+  if (typeof fetch === 'undefined') return
+  fetch(`${BASE_URL}${ENDPOINTS.live}`, { cache: 'no-store' }).catch(() => {})
 }
 
 export const SESSION_EXPIRED_EVENT = 'ha:auth-expired'

@@ -100,8 +100,19 @@ export default function MyTicketsPage() {
   const qrRefs = useRef({})
 
   const load = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true)
     setError('')
+    if (!silent) {
+      // Son yadda saxlanmış siyahı dərhal göstərilir (QR kodlar gözləmədən açılır); server cavab verəndə
+      // təzə siyahı onu əvəz edir. Server yatıbsa və ya şəbəkə zəifdirsə istifadəçi boş ekranda gözləmir.
+      const cached = loadTicketsCache(username)
+      if (cached) {
+        setTickets(cached.tickets)
+        setFetchedAt(Date.now())
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    }
     try {
       const list = await api.getMyTickets()
       const next = Array.isArray(list) ? list : []

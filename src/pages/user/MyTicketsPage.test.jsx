@@ -142,6 +142,25 @@ describe('MyTicketsPage', () => {
     expect(screen.queryByRole('button', { name: 'Bileti geri qaytar' })).not.toBeInTheDocument()
   })
 
+  it('shows the saved tickets immediately and replaces them when the server answers', async () => {
+    localStorage.setItem(
+      'ha_tickets_cache',
+      JSON.stringify({ username: 'demo', savedAt: Date.now(), tickets: [ticket({ ticketCode: 'SAV-OLD-0001' })] })
+    )
+    let answer
+    api.getMyTickets.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+
+    renderPage()
+
+    // server hələ cavab verməyib, amma köhnə siyahı artıq görünür
+    expect(await screen.findByText('SAV-OLD-0001')).toBeInTheDocument()
+    expect(screen.queryByText('Biletlər yüklənir…')).not.toBeInTheDocument()
+
+    answer([ticket({ ticketCode: 'SAV-NEW-0002' })])
+    expect(await screen.findByText('SAV-NEW-0002')).toBeInTheDocument()
+    expect(screen.queryByText('SAV-OLD-0001')).not.toBeInTheDocument()
+  })
+
   it('shows an error instead of stale data when there is no offline copy', async () => {
     api.getMyTickets.mockRejectedValue(Object.assign(new Error('Sistemlə əlaqə yoxdur.'), { status: 0 }))
 
