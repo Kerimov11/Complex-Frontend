@@ -21,7 +21,7 @@ export default function Footer() {
           <div className="min-w-0">
             <div className="flex items-center gap-4">
               <Logo compact size="lg" />
-              <div className="min-w-0 leading-tight">
+              <div className="min-w-0 flex-1 leading-tight">
                 <p className="font-display text-base font-bold leading-snug text-white sm:text-lg">
                   Heydər Əliyev İdman və Konsert Kompleksi
                 </p>

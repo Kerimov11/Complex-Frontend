@@ -20,7 +20,9 @@ export default function Logo({ compact = false, size = 'md', to = '/' }) {
   return (
     <Link
       to={to}
-      className="group flex min-w-0 items-center gap-2.5 sm:gap-3"
+      className={`group flex items-center ${
+        compact ? 'shrink-0' : 'min-w-0 gap-2.5 sm:gap-3'
+      }`}
       title="Heydər Əliyev İdman və Konsert Kompleksi (HƏİKK)"
       aria-label="Heydər Əliyev İdman və Konsert Kompleksi - ana səhifə"
     >
